@@ -174,6 +174,24 @@ class AnimeStreamResolver {
     '163270': 'wind-breaker-s1',
     '178680': 'wind-breaker-s2',
     '196187': 'super-no-ura',
+    '166699': 'okitsura',
+    '136934': 'mamahaha-no-tsurego',
+    '105074': 'tejina-senpai',
+    '105989': 'ao-chan',
+    '179965': 'takamine-san',
+    '178462': 'class-no-daikirai',
+    '141949': 'fuufu-ijou',
+    '20668': 'nozaki-kun',
+    '97766': 'gamers',
+    '168138': 'jiisan-baasan',
+    '187940': 'kashiwada-san',
+    '165855': 'hananoi-kun',
+    '165790': 'kekkon-suru',
+    '169927': 'hiatari-futsuu',
+    '148969': 'kubo-san',
+    '98385': 'koi-wa-ameagari',
+    '171457': 'make-heroine',
+    '174802': 'shiunji-ke',
     '1535': 'death-note',
     '113415': 'jujutsu-kaisen',
     '131573': 'jujutsu-kaisen-0',
@@ -403,6 +421,24 @@ class AnimeStreamResolver {
     'wind-breaker-s1',
     'wind-breaker-s2',
     'super-no-ura',
+    'okitsura',
+    'mamahaha-no-tsurego',
+    'tejina-senpai',
+    'ao-chan',
+    'takamine-san',
+    'class-no-daikirai',
+    'fuufu-ijou',
+    'nozaki-kun',
+    'gamers',
+    'jiisan-baasan',
+    'kashiwada-san',
+    'hananoi-kun',
+    'kekkon-suru',
+    'hiatari-futsuu',
+    'kubo-san',
+    'koi-wa-ameagari',
+    'make-heroine',
+    'shiunji-ke',
   };
 
   /// Returns true if and only if the anime or season has a complete, authentic set
@@ -1493,6 +1529,26 @@ class AnimeStreamResolver {
         id == 'super-no-ura') {
       return 'super-no-ura';
     }
+
+    // 18 Romcom/Slice-of-Life titles (unavailable in Japanese audio + hardsub EN/ID MP4 on Archive.org)
+    if (combined.contains('okitsura') || combined.contains('okinawa de suki') || id == '166699' || id == 'okitsura') return 'okitsura';
+    if (combined.contains('mamahaha') || combined.contains('stepmom\'s daughter') || id == '136934' || id == 'mamahaha-no-tsurego') return 'mamahaha-no-tsurego';
+    if (combined.contains('tejina') || combined.contains('magical sempai') || id == '105074' || id == 'tejina-senpai') return 'tejina-senpai';
+    if (combined.contains('midara na ao') || combined.contains('ao-chan') || id == '105989' || id == 'ao-chan') return 'ao-chan';
+    if (combined.contains('takamine-san') || combined.contains('haite kudasai') || id == '179965' || id == 'takamine-san') return 'takamine-san';
+    if (combined.contains('class no daikirai') || combined.contains('girl i hate in my class') || id == '178462' || id == 'class-no-daikirai') return 'class-no-daikirai';
+    if (combined.contains('fuufu ijou') || combined.contains('more than a married couple') || id == '141949' || id == 'fuufu-ijou') return 'fuufu-ijou';
+    if (combined.contains('nozaki-kun') || combined.contains('nozaki kun') || id == '20668' || id == 'nozaki-kun') return 'nozaki-kun';
+    if (combined == 'gamers!' || combined == 'gamers' || id == '97766' || id == 'gamers') return 'gamers';
+    if (combined.contains('jii-san baa-san') || combined.contains('jiisan baasan') || combined.contains('jisan baasan') || combined.contains('grandpa and grandma turn young') || id == '168138' || id == 'jiisan-baasan') return 'jiisan-baasan';
+    if (combined.contains('kashiwada-san') || combined.contains('kao ni denai') || id == '187940' || id == 'kashiwada-san') return 'kashiwada-san';
+    if (combined.contains('hananoi') || combined.contains('condition called love') || id == '165855' || id == 'hananoi-kun') return 'hananoi-kun';
+    if (combined.contains('kekkon suru') || combined.contains('365 days to the wedding') || id == '165790' || id == 'kekkon-suru') return 'kekkon-suru';
+    if (combined.contains('hiatari futsuu') || combined.contains('hi atari futsuu') || combined.contains('tenshi-tsuki') || combined.contains('tenshi tsuki') || combined.contains('studio apartment, good lighting') || id == '169927' || id == 'hiatari-futsuu') return 'hiatari-futsuu';
+    if (combined.contains('kubo-san') || combined.contains('kubo san') || combined.contains('kubo won\'t let me') || id == '148969' || id == 'kubo-san') return 'kubo-san';
+    if (combined.contains('koi wa ameagari') || combined.contains('after the rain') || id == '98385' || id == 'koi-wa-ameagari') return 'koi-wa-ameagari';
+    if (combined.contains('make heroine') || combined.contains('makeine') || combined.contains('too many losing heroines') || id == '171457' || id == 'make-heroine') return 'make-heroine';
+    if (combined.contains('shiunji') || id == '174802' || id == 'shiunji-ke') return 'shiunji-ke';
 
     // Jujutsu Kaisen
     if (combined.contains('jujutsu') ||
