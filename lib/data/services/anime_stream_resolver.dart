@@ -132,6 +132,7 @@ class AnimeStreamResolver {
     '146065': 'mushoku-tensei-s2',
     '166873': 'mushoku-tensei-s2-p2',
     '178789': 'mushoku-tensei-s3',
+    '21686': 'watashi-ga-motete-dousunda',
     '1535': 'death-note',
     '113415': 'jujutsu-kaisen',
     '131573': 'jujutsu-kaisen-0',
@@ -319,6 +320,7 @@ class AnimeStreamResolver {
     'mushoku-tensei-s2',
     'mushoku-tensei-s2-p2',
     'mushoku-tensei-s3',
+    'watashi-ga-motete-dousunda',
   };
 
   /// Returns true if and only if the anime or season has a complete, authentic set
@@ -1197,6 +1199,17 @@ class AnimeStreamResolver {
         return 'mushoku-tensei-s1-p2';
       }
       return 'mushoku-tensei-s1';
+    }
+
+    // Watashi ga Motete Dousunda / Kiss Him, Not Me (unavailable as 12-episode Japanese-audio + sub MP4 set)
+    if (combined.contains('watashi ga motete dousunda') ||
+        combined.contains('kiss him, not me') ||
+        combined.contains('kiss him not me') ||
+        combined.contains('kae serinuma') ||
+        combined.contains('私がモテてどうすんだ') ||
+        id == '21686' ||
+        id == 'watashi-ga-motete-dousunda') {
+      return 'watashi-ga-motete-dousunda';
     }
 
     // Jujutsu Kaisen
