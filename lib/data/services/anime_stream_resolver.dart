@@ -122,10 +122,20 @@ class AnimeStreamResolver {
     '101759': 'promised-neverland-s1',
     '108725': 'promised-neverland-s2',
     '98460': 'devilman-crybaby',
+    '101280': 'tensura-s1',
+    '108511': 'tensura-s2',
+    '116742': 'tensura-s2-p2',
+    '156822': 'tensura-s3',
+    '182205': 'tensura-s4',
+    '108465': 'mushoku-tensei-s1',
+    '127720': 'mushoku-tensei-s1-p2',
+    '146065': 'mushoku-tensei-s2',
+    '166873': 'mushoku-tensei-s2-p2',
+    '178789': 'mushoku-tensei-s3',
     '1535': 'death-note',
     '113415': 'jujutsu-kaisen',
     '131573': 'jujutsu-kaisen-0',
-    '127720': 'chainsaw-man',
+    '127230': 'chainsaw-man',
     '172905': 'chainsaw-man-movie',
     '151807': 'solo-leveling',
     '154587': 'frieren',
@@ -299,6 +309,16 @@ class AnimeStreamResolver {
     'promised-neverland-s1',
     'promised-neverland-s2',
     'devilman-crybaby',
+    'tensura-s1',
+    'tensura-s2',
+    'tensura-s2-p2',
+    'tensura-s3',
+    'tensura-s4',
+    'mushoku-tensei-s1',
+    'mushoku-tensei-s1-p2',
+    'mushoku-tensei-s2',
+    'mushoku-tensei-s2-p2',
+    'mushoku-tensei-s3',
   };
 
   /// Returns true if and only if the anime or season has a complete, authentic set
@@ -1136,6 +1156,47 @@ class AnimeStreamResolver {
         id == '98460' ||
         id == 'devilman-crybaby') {
       return 'devilman-crybaby';
+    }
+
+    // That Time I Got Reincarnated as a Slime (Seasons 1-4, unavailable in Japanese audio + hardsub MP4 on Archive.org)
+    if (combined.contains('reincarnated as a slime') ||
+        combined.contains('tensei shitara slime') ||
+        combined.contains('tensura') ||
+        combined.contains('転生したらスライム') ||
+        id.startsWith('tensura')) {
+      if (season == 4 || id == '182205' || combined.contains('4th season') || combined.contains('season 4')) {
+        return 'tensura-s4';
+      }
+      if (season == 3 || id == '156822' || combined.contains('3rd season') || combined.contains('season 3')) {
+        return 'tensura-s3';
+      }
+      if (id == '116742' || (combined.contains('2nd season') && combined.contains('part 2')) || (combined.contains('season 2') && combined.contains('part 2'))) {
+        return 'tensura-s2-p2';
+      }
+      if (season == 2 || id == '108511' || combined.contains('2nd season') || combined.contains('season 2')) {
+        return 'tensura-s2';
+      }
+      return 'tensura-s1';
+    }
+
+    // Mushoku Tensei (Seasons 1-3, unavailable in Japanese audio + hardsub MP4 on Archive.org)
+    if (combined.contains('mushoku tensei') ||
+        combined.contains('jobless reincarnation') ||
+        combined.contains('無職転生') ||
+        id.startsWith('mushoku-tensei')) {
+      if (season == 3 || id == '178789' || combined.contains('mushoku tensei iii') || combined.contains('season 3')) {
+        return 'mushoku-tensei-s3';
+      }
+      if (id == '166873' || (combined.contains('season 2') && combined.contains('part 2')) || (combined.contains('mushoku tensei ii') && combined.contains('part 2'))) {
+        return 'mushoku-tensei-s2-p2';
+      }
+      if (season == 2 || id == '146065' || combined.contains('mushoku tensei ii') || combined.contains('season 2')) {
+        return 'mushoku-tensei-s2';
+      }
+      if (id == '127720' || combined.contains('part 2') || combined.contains('cour 2')) {
+        return 'mushoku-tensei-s1-p2';
+      }
+      return 'mushoku-tensei-s1';
     }
 
     // Jujutsu Kaisen
