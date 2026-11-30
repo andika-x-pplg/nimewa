@@ -42,6 +42,8 @@ void main() {
       'mahou-shoujo-site',
       'campfire-cooking-s1',
       'campfire-cooking-s2',
+      'tenki-no-ko',
+      'otonari-s2',
     ];
 
     final issues = <String>[];

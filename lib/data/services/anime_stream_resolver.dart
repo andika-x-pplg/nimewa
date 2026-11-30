@@ -156,6 +156,24 @@ class AnimeStreamResolver {
     '5680': 'k-on-s1',
     '7791': 'k-on-s2',
     '21284': 'flying-witch',
+    '106286': 'tenki-no-ko',
+    '170019': 'otonari-s2',
+    '103871': 'zombieland-saga-s1',
+    '110733': 'zombieland-saga-s2',
+    '158927': 'spy-x-family-s2',
+    '177937': 'spy-x-family-s3',
+    '152681': 'gimai-seikatsu',
+    '20997': 'charlotte',
+    '151801': 'mashle-s1',
+    '166610': 'mashle-s2',
+    '20994': 'gate-s1',
+    '21364': 'gate-s2',
+    '14131': 'girls-und-panzer',
+    '185116': 'gnosia',
+    '181444': 'kaoru-hana',
+    '163270': 'wind-breaker-s1',
+    '178680': 'wind-breaker-s2',
+    '196187': 'super-no-ura',
     '1535': 'death-note',
     '113415': 'jujutsu-kaisen',
     '131573': 'jujutsu-kaisen-0',
@@ -223,6 +241,8 @@ class AnimeStreamResolver {
     'mahou-shoujo-site',
     'campfire-cooking-s1',
     'campfire-cooking-s2',
+    'tenki-no-ko',
+    'otonari-s2',
   };
 
   /// Set of anime keys known to be incomplete or lacking authentic episode files.
@@ -367,6 +387,22 @@ class AnimeStreamResolver {
     'k-on-s1',
     'k-on-s2',
     'flying-witch',
+    'zombieland-saga-s1',
+    'zombieland-saga-s2',
+    'spy-x-family-s2',
+    'spy-x-family-s3',
+    'gimai-seikatsu',
+    'charlotte',
+    'mashle-s1',
+    'mashle-s2',
+    'gate-s1',
+    'gate-s2',
+    'girls-und-panzer',
+    'gnosia',
+    'kaoru-hana',
+    'wind-breaker-s1',
+    'wind-breaker-s2',
+    'super-no-ura',
   };
 
   /// Returns true if and only if the anime or season has a complete, authentic set
@@ -1352,6 +1388,112 @@ class AnimeStreamResolver {
       return 'flying-witch';
     }
 
+    // Tenki no Ko / Weathering With You (Movie, Japanese Audio + English Sub)
+    if (combined.contains('tenki no ko') ||
+        combined.contains('weathering with you') ||
+        combined.contains('天気の子') ||
+        id == '106286' ||
+        id == 'tenki-no-ko') {
+      return 'tenki-no-ko';
+    }
+
+    // Otonari no Tenshi-sama Season 2 (12 Episodes, Japanese Audio + English Sub 1080p)
+    if (combined.contains('otonari no tenshi') ||
+        combined.contains('angel next door spoils me rotten') ||
+        combined.contains('お隣の天使様') ||
+        id == '170019' ||
+        id == 'otonari-s2') {
+      if (season == 2 || id == '170019' || id == 'otonari-s2' || combined.contains('2nd season') || combined.contains('season 2') || combined.contains('rotten2')) {
+        return 'otonari-s2';
+      }
+    }
+
+    // Zombie Land Saga (S1-S2, unavailable in Japanese audio + hardsub EN/ID MP4)
+    if (combined.contains('zombie land saga') ||
+        combined.contains('zombieland saga') ||
+        combined.contains('ゾンビランドサガ') ||
+        id.startsWith('zombieland-saga')) {
+      if (season == 2 || id == '110733' || combined.contains('revenge')) return 'zombieland-saga-s2';
+      return 'zombieland-saga-s1';
+    }
+
+    // Gimai Seikatsu (unavailable on Archive.org)
+    if (combined.contains('gimai seikatsu') ||
+        combined.contains('days with my stepsister') ||
+        combined.contains('義妹生活') ||
+        id == '152681' ||
+        id == 'gimai-seikatsu') {
+      return 'gimai-seikatsu';
+    }
+
+    // Charlotte (unavailable on Archive.org)
+    if (id == '20997' || id == 'charlotte' || combined == 'charlotte') {
+      return 'charlotte';
+    }
+
+    // MASHLE (S1-S2, unavailable on Archive.org)
+    if (combined.contains('mashle') ||
+        combined.contains('マッシュル') ||
+        id.startsWith('mashle')) {
+      if (season == 2 || id == '166610' || combined.contains('shinkakusha') || combined.contains('season 2')) return 'mashle-s2';
+      return 'mashle-s1';
+    }
+
+    // GATE: Jieitai Kanochi nite, Kaku Tatakaeri (S1-S2, unavailable on Archive.org)
+    if (combined.contains('gate: jieitai') ||
+        combined.contains('gate jieitai') ||
+        combined.contains('自衛隊 彼の地') ||
+        id == '20994' ||
+        id == '21364' ||
+        id.startsWith('gate-s')) {
+      if (season == 2 || id == '21364' || id == 'gate-s2' || combined.contains('part 2')) return 'gate-s2';
+      return 'gate-s1';
+    }
+
+    // Girls und Panzer (unavailable on Archive.org)
+    if (combined.contains('girls und panzer') ||
+        combined.contains('ガールズ＆パンツァー') ||
+        id == '14131' ||
+        id == 'girls-und-panzer') {
+      return 'girls-und-panzer';
+    }
+
+    // Gnosia (incomplete on Archive.org)
+    if (combined.contains('gnosia') ||
+        combined.contains('グノーシア') ||
+        id == '185116' ||
+        id == 'gnosia') {
+      return 'gnosia';
+    }
+
+    // Kaoru Hana wa Rin to Saku / Waguri (unavailable on Archive.org)
+    if (combined.contains('kaoru hana') ||
+        combined.contains('fragrant flower blooms') ||
+        combined.contains('waguri') ||
+        combined.contains('薫る花は凛と咲く') ||
+        id == '181444' ||
+        id == 'kaoru-hana') {
+      return 'kaoru-hana';
+    }
+
+    // WIND BREAKER (S1-S2, unavailable on Archive.org)
+    if (combined.contains('wind breaker') ||
+        id == '163270' ||
+        id == '178680' ||
+        id.startsWith('wind-breaker')) {
+      if (season == 2 || id == '178680' || id == 'wind-breaker-s2') return 'wind-breaker-s2';
+      return 'wind-breaker-s1';
+    }
+
+    // Super no Ura de Yani Suu Futari (unavailable on Archive.org)
+    if (combined.contains('super no ura') ||
+        combined.contains('smoking behind the supermarket') ||
+        combined.contains('スーパーの裏でヤニ') ||
+        id == '196187' ||
+        id == 'super-no-ura') {
+      return 'super-no-ura';
+    }
+
     // Jujutsu Kaisen
     if (combined.contains('jujutsu') ||
         combined.contains('itadori') ||
@@ -1484,8 +1626,8 @@ class AnimeStreamResolver {
         combined.contains('loid') ||
         id == '41992' ||
         id.startsWith('spy-x-family')) {
-      if (season == 2) return 'spy-x-family-s2';
-      if (season >= 3) return 'spy-x-family-s3';
+      if (season == 2 || id == '158927') return 'spy-x-family-s2';
+      if (season >= 3 || id == '177937') return 'spy-x-family-s3';
       return 'spy-x-family';
     }
 
@@ -2410,6 +2552,8 @@ class AnimeStreamResolver {
     'mahou-shoujo-site': _buildMahouShoujoSite(),
     'campfire-cooking-s1': _buildCampfireCookingS1(),
     'campfire-cooking-s2': _buildCampfireCookingS2(),
+    'tenki-no-ko': _buildTenkiNoKo(),
+    'otonari-s2': _buildOtonariS2(),
   };
 
   /// Returns an authentic episode title for the given anime and episode number
@@ -2973,6 +3117,23 @@ class AnimeStreamResolver {
       'Fight?! The Great Sea Battle',
       'A New Return',
     ],
+    'tenki-no-ko': [
+      'Weathering With You',
+    ],
+    'otonari-s2': [
+      'Going to School Together and Making a Debut',
+      'The Start of Summer Vacation',
+      'Homecoming and Revealing the Relationship',
+      'A Stay-at-Home Date with the Angel',
+      'A Summer Festival with the Angel',
+      'A Once-Desired, Now Undesired Meeting, and a Resolution',
+      'The Angel\'s Pleas',
+      'Culture Festival, Day One',
+      'The Angel\'s Request',
+      'An Important Promise with the Angel',
+      'First Part-Time Job',
+      'The Angel\'s Big Day Arrives',
+    ],
   };
 
   // --- Seirei Gensouki Season 1 (12 Episodes, Japanese Audio + English Sub 1080p) ---
@@ -3234,6 +3395,48 @@ class AnimeStreamResolver {
     return files.map((file) {
       final url = 'https://archive.org/download/kusathegrass-anime-campfire-cooking-in-another-world-s2/$file';
       final s3Url = 'https://archive.org/cors/kusathegrass-anime-campfire-cooking-in-another-world-s2/$file';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Tenki no Ko / Weathering With You (Movie, Japanese Audio + English Sub) ---
+  static List<_AnimeStreamEntry> _buildTenkiNoKo() {
+    const url =
+        'https://archive.org/download/weathering-with-you-2019_202406/WeatheringWithYou2019.mp4';
+    const s3Url =
+        'https://archive.org/cors/weathering-with-you-2019_202406/WeatheringWithYou2019.mp4';
+    return const [
+      _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      ),
+    ];
+  }
+
+  // --- Otonari no Tenshi-sama Season 2 (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildOtonariS2() {
+    const files = [
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2001%20%281080p%29%20%5B6504C9CC%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2002%20%281080p%29%20%5BBBCD503D%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2003%20%281080p%29%20%5BBBDB2003%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2004%20%281080p%29%20%5B656D4C8B%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2005%20%281080p%29%20%5B6AA85D5C%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2006%20%281080p%29%20%5B2D7D5A9B%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2007%20%281080p%29%20%5BA981277C%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2008%20%281080p%29%20%5BCDC86D15%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2009%20%281080p%29%20%5B567A0B67%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2010%20%281080p%29%20%5B1F62C24C%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2011%20%281080p%29%20%5BB739A654%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Otonari%20no%20Tenshi-sama%20ni%20Itsunomanika%20Dame%20Ningen%20ni%20Sareteita%20Ken%20S2%20-%2012%20%281080p%29%20%5B1C882FDF%5D.mkv.mp4',
+    ];
+    return files.map((file) {
+      final url = 'https://archive.org/download/kusathegrass-anime-angel-next-door-s2/$file';
+      final s3Url = 'https://archive.org/cors/kusathegrass-anime-angel-next-door-s2/$file';
       return _AnimeStreamEntry(
         server1Url: url,
         server3Url: s3Url,
