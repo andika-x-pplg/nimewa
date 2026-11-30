@@ -40,6 +40,8 @@ void main() {
       'takopii-no-genzai',
       'gakkougurashi',
       'mahou-shoujo-site',
+      'campfire-cooking-s1',
+      'campfire-cooking-s2',
     ];
 
     final issues = <String>[];

@@ -133,6 +133,29 @@ class AnimeStreamResolver {
     '166873': 'mushoku-tensei-s2-p2',
     '178789': 'mushoku-tensei-s3',
     '21686': 'watashi-ga-motete-dousunda',
+    '156067': 'campfire-cooking-s1',
+    '170577': 'campfire-cooking-s2',
+    '98444': 'yuru-camp-s1',
+    '104459': 'yuru-camp-s2',
+    '155908': 'yuru-camp-s3',
+    '17549': 'non-non-biyori-s1',
+    '20694': 'non-non-biyori-s2',
+    '109403': 'non-non-biyori-s3',
+    '20722': 'barakamon',
+    '4081': 'natsume-s1',
+    '5300': 'natsume-s2',
+    '10379': 'natsume-s3',
+    '11665': 'natsume-s4',
+    '21710': 'natsume-s5',
+    '97983': 'natsume-s6',
+    '166611': 'natsume-s7',
+    '457': 'mushishi-s1',
+    '20595': 'mushishi-s2',
+    '20751': 'mushishi-s2-p2',
+    '130003': 'bocchi-the-rock',
+    '5680': 'k-on-s1',
+    '7791': 'k-on-s2',
+    '21284': 'flying-witch',
     '1535': 'death-note',
     '113415': 'jujutsu-kaisen',
     '131573': 'jujutsu-kaisen-0',
@@ -198,6 +221,8 @@ class AnimeStreamResolver {
     'takopii-no-genzai',
     'gakkougurashi',
     'mahou-shoujo-site',
+    'campfire-cooking-s1',
+    'campfire-cooking-s2',
   };
 
   /// Set of anime keys known to be incomplete or lacking authentic episode files.
@@ -321,6 +346,27 @@ class AnimeStreamResolver {
     'mushoku-tensei-s2-p2',
     'mushoku-tensei-s3',
     'watashi-ga-motete-dousunda',
+    'yuru-camp-s1',
+    'yuru-camp-s2',
+    'yuru-camp-s3',
+    'non-non-biyori-s1',
+    'non-non-biyori-s2',
+    'non-non-biyori-s3',
+    'barakamon',
+    'natsume-s1',
+    'natsume-s2',
+    'natsume-s3',
+    'natsume-s4',
+    'natsume-s5',
+    'natsume-s6',
+    'natsume-s7',
+    'mushishi-s1',
+    'mushishi-s2',
+    'mushishi-s2-p2',
+    'bocchi-the-rock',
+    'k-on-s1',
+    'k-on-s2',
+    'flying-witch',
   };
 
   /// Returns true if and only if the anime or season has a complete, authentic set
@@ -1210,6 +1256,100 @@ class AnimeStreamResolver {
         id == '21686' ||
         id == 'watashi-ga-motete-dousunda') {
       return 'watashi-ga-motete-dousunda';
+    }
+
+    // Campfire Cooking in Another World with My Absurd Skill (S1 & S2, 1080p MP4)
+    if (combined.contains('campfire cooking') ||
+        combined.contains('tondemo skill') ||
+        combined.contains('とんでもスキル') ||
+        id == '156067' ||
+        id == '170577' ||
+        id.startsWith('campfire-cooking')) {
+      if (season == 2 || id == '170577' || id == 'campfire-cooking-s2' || combined.contains('hourou meshi 2')) {
+        return 'campfire-cooking-s2';
+      }
+      return 'campfire-cooking-s1';
+    }
+
+    // Yuru Camp / Laid-Back Camp (S1-S3, unavailable on Archive.org)
+    if (combined.contains('yuru camp') ||
+        combined.contains('laid-back camp') ||
+        combined.contains('ゆるキャン') ||
+        id.startsWith('yuru-camp')) {
+      if (season == 3 || id == '155908' || id == 'yuru-camp-s3') return 'yuru-camp-s3';
+      if (season == 2 || id == '104459' || id == 'yuru-camp-s2') return 'yuru-camp-s2';
+      return 'yuru-camp-s1';
+    }
+
+    // Non Non Biyori (S1-S3, unavailable in Japanese audio + hardsub EN/ID MP4)
+    if (combined.contains('non non biyori') ||
+        combined.contains('のんのんびより') ||
+        id.startsWith('non-non-biyori')) {
+      if (season == 3 || id == '109403' || id == 'non-non-biyori-s3' || combined.contains('nonstop')) {
+        return 'non-non-biyori-s3';
+      }
+      if (season == 2 || id == '20694' || id == 'non-non-biyori-s2' || combined.contains('repeat')) {
+        return 'non-non-biyori-s2';
+      }
+      return 'non-non-biyori-s1';
+    }
+
+    // Barakamon (incomplete on Archive.org)
+    if (combined.contains('barakamon') ||
+        combined.contains('ばらかもん') ||
+        id == '20722' ||
+        id == 'barakamon') {
+      return 'barakamon';
+    }
+
+    // Natsume Yuujinchou (S1-S7, unavailable on Archive.org)
+    if (combined.contains('natsume yuujinchou') ||
+        combined.contains('natsume\'s book of friends') ||
+        combined.contains('夏目友人帳') ||
+        id.startsWith('natsume')) {
+      if (season == 7 || id == '166611' || combined.contains('shichi')) return 'natsume-s7';
+      if (season == 6 || id == '97983' || combined.contains('roku')) return 'natsume-s6';
+      if (season == 5 || id == '21710' || combined.contains(' go')) return 'natsume-s5';
+      if (season == 4 || id == '11665' || combined.contains(' shi')) return 'natsume-s4';
+      if (season == 3 || id == '10379' || combined.contains(' san')) return 'natsume-s3';
+      if (season == 2 || id == '5300' || combined.contains('zoku')) return 'natsume-s2';
+      return 'natsume-s1';
+    }
+
+    // Mushishi (S1-S2, unavailable on Archive.org)
+    if (combined.contains('mushishi') ||
+        combined.contains('mushi-shi') ||
+        combined.contains('蟲師') ||
+        id.startsWith('mushishi')) {
+      if (id == '20751' || id == 'mushishi-s2-p2' || combined.contains('zoku shou 2')) return 'mushishi-s2-p2';
+      if (season == 2 || id == '20595' || id == 'mushishi-s2' || combined.contains('zoku shou')) return 'mushishi-s2';
+      return 'mushishi-s1';
+    }
+
+    // Bocchi the Rock! (unavailable on Archive.org)
+    if (combined.contains('bocchi the rock') ||
+        combined.contains('ぼっち・ざ・ろっく') ||
+        id == '130003' ||
+        id == 'bocchi-the-rock') {
+      return 'bocchi-the-rock';
+    }
+
+    // K-ON! (S1-S2, unavailable in Japanese audio + hardsub EN/ID MP4)
+    if (combined.contains('k-on') ||
+        combined.contains('けいおん') ||
+        id == '5680' ||
+        id == '7791' ||
+        id.startsWith('k-on')) {
+      if (season == 2 || id == '7791' || id == 'k-on-s2' || combined.contains('k-on!!')) return 'k-on-s2';
+      return 'k-on-s1';
+    }
+
+    // Flying Witch (unavailable on Archive.org)
+    if (combined.contains('flying witch') ||
+        combined.contains('ふらいんぐうぃっち') ||
+        id == '21284' ||
+        id == 'flying-witch') {
+      return 'flying-witch';
     }
 
     // Jujutsu Kaisen
@@ -2268,6 +2408,8 @@ class AnimeStreamResolver {
     'takopii-no-genzai': _buildTakopiiNoGenzai(),
     'gakkougurashi': _buildGakkougurashi(),
     'mahou-shoujo-site': _buildMahouShoujoSite(),
+    'campfire-cooking-s1': _buildCampfireCookingS1(),
+    'campfire-cooking-s2': _buildCampfireCookingS2(),
   };
 
   /// Returns an authentic episode title for the given anime and episode number
@@ -2803,6 +2945,34 @@ class AnimeStreamResolver {
       'The Rebel Girls',
       'We Are...',
     ],
+    'campfire-cooking-s1': [
+      'My Absurd Skill is Unexpectedly Useful',
+      'The Salient Familiar is a Living Legend',
+      'My Super Power Is All About Cooking',
+      'Cannot Start the Journey Without a Map',
+      'The Goddess of Wind Has a Sweet Tooth',
+      'Growth Happens Out of Nowhere',
+      'The Wolf Dances With Monsters',
+      'All of the Boss Monsters Are Tasty',
+      'Hunting Quests Are All About Meat and Money',
+      'My Two Familiars Are Too Overpowered',
+      'Doing Business for the Missus',
+      'Adventures Are as Countless as Varieties of Food',
+    ],
+    'campfire-cooking-s2': [
+      'My New Friend Is Absurd',
+      'I Will Process the Earth Dragon',
+      'Guaranteed Three-Star Earth Dragon Steak',
+      'The Dungeon with Ready-Made Food',
+      'Is the Enemy Monsters or Hunger?',
+      'Online Grocery Levels Up',
+      'Street Snacking Heaven',
+      'Do Blacksmiths Dream of BBQ?',
+      'A Vacation Along with Subjugation',
+      'Dinner Starts with One Dish',
+      'Fight?! The Great Sea Battle',
+      'A New Return',
+    ],
   };
 
   // --- Seirei Gensouki Season 1 (12 Episodes, Japanese Audio + English Sub 1080p) ---
@@ -3010,6 +3180,60 @@ class AnimeStreamResolver {
     return paths.map((path) {
       final url = 'https://archive.org/download/$path';
       final s3Url = 'https://archive.org/cors/$path';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Campfire Cooking in Another World S1 (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildCampfireCookingS1() {
+    const files = [
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2001%20%281080p%29%20%5B668E940E%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2002%20%281080p%29%20%5BB326403A%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2003%20%281080p%29%20%5BE6D3EFBC%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2004%20%281080p%29%20%5BAC72E6E2%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2005%20%281080p%29%20%5B11369CE5%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2006%20%281080p%29%20%5B0992E9DA%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2007%20%281080p%29%20%5BC749639C%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2008%20%281080p%29%20%5B066A826A%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2009%20%281080p%29%20%5BD400E54E%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2010%20%281080p%29%20%5B072633FA%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2011%20%281080p%29%20%5BB79B5E9E%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S1%20-%2012%20%281080p%29%20%5BB29F37D7%5D.mkv.mp4',
+    ];
+    return files.map((file) {
+      final url = 'https://archive.org/download/kusathegrass-anime-campfire-cooking-in-another-world-s1/$file';
+      final s3Url = 'https://archive.org/cors/kusathegrass-anime-campfire-cooking-in-another-world-s1/$file';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Campfire Cooking in Another World S2 (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildCampfireCookingS2() {
+    const files = [
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2001%20%281080p%29%20%5B899DBF4E%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2002%20%281080p%29%20%5B30F1D6EF%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2003%20%281080p%29%20%5B8BBCF76F%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2004%20%281080p%29%20%5B779B1EDA%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2005%20%281080p%29%20%5BAB7D7A1B%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2006%20%281080p%29%20%5B66D5C909%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2007%20%281080p%29%20%5B6C18D719%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2008%20%281080p%29%20%5BC8572B76%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2009%20%281080p%29%20%5B964F76E4%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2010%20%281080p%29%20%5B98FF9D8C%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2011%20%281080p%29%20%5B03BE6629%5D.mkv.mp4',
+      '%5BSubsPlease%5D%20Tondemo%20Skill%20de%20Isekai%20Hourou%20Meshi%20S2%20-%2012%20%281080p%29%20%5B0CBC5B3A%5D.mkv.mp4',
+    ];
+    return files.map((file) {
+      final url = 'https://archive.org/download/kusathegrass-anime-campfire-cooking-in-another-world-s2/$file';
+      final s3Url = 'https://archive.org/cors/kusathegrass-anime-campfire-cooking-in-another-world-s2/$file';
       return _AnimeStreamEntry(
         server1Url: url,
         server3Url: s3Url,
