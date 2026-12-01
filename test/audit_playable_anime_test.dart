@@ -93,6 +93,11 @@ void main() {
       'hokkaido-gals',
       'archdemon-dilemma',
       'rakudai-kishi',
+      'black-clover-movie',
+      'overlord-movie',
+      'youjo-senki-movie',
+      'uma-musume-rttt-movie',
+      'uma-musume-new-era-movie',
     ];
 
     final issues = <String>[];
@@ -408,6 +413,11 @@ void main() {
     expect(AnimeStreamResolver.hasCompleteEpisodes('21613', 'Youjo Senki'), isTrue);
     expect(AnimeStreamResolver.hasCompleteEpisodes('20923', 'Food Wars!'), isTrue);
     expect(AnimeStreamResolver.hasCompleteEpisodes('18153', 'Beyond the Boundary'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('131680', 'Black Clover: Sword of the Wizard King'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('133845', 'OVERLORD: The Sacred Kingdom'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('100878', 'Saga of Tanya the Evil - the Movie -'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('176299', 'Uma Musume: Pretty Derby - ROAD TO THE TOP Movie'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('172420', 'Uma Musume: Pretty Derby - Beginning of a New Era'), isTrue);
 
     // Movies, specials, OVAs, spin-offs, and unadded seasons must stay unavailable
     const unavailableCases = [
@@ -428,7 +438,6 @@ void main() {
       ['120029', 'Bungo Stray Dogs WAN!'],
       ['189123', 'Bungo Stray Dogs WAN! 2'],
       ['98384', 'Bungo Stray Dogs: DEAD APPLE'],
-      ['133845', 'OVERLORD: The Sacred Kingdom'],
       ['98873', 'Overlord: The Undead King'],
       ['21676', 'Sword Oratoria: Is it Wrong to Try to Pick Up Girls in a Dungeon? On the Side'],
       ['101166', 'Is It Wrong to Try to Pick Up Girls in a Dungeon?: Arrow of the Orion'],
@@ -436,7 +445,6 @@ void main() {
       ['109261', 'The Quintessential Quintuplets 2'],
       ['115832', 'Saga of Tanya the Evil: Operation Desert Pasta'],
       ['134869', 'Saga of Tanya the Evil Season 2'],
-      ['100878', 'Saga of Tanya the Evil - the Movie -'],
       ['20792', 'Noragami Aragoto'],
       ['20598', 'Noragami OVA'],
       ['21445', 'Noragami ARAGOTO OVA'],

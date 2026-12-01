@@ -239,6 +239,11 @@ class AnimeStreamResolver {
     '155963': 'hokkaido-gals',
     '156023': 'archdemon-dilemma',
     '21092': 'rakudai-kishi',
+    '131680': 'black-clover-movie',
+    '133845': 'overlord-movie',
+    '100878': 'youjo-senki-movie',
+    '176299': 'uma-musume-rttt-movie',
+    '172420': 'uma-musume-new-era-movie',
     '1535': 'death-note',
     '113415': 'jujutsu-kaisen',
     '131573': 'jujutsu-kaisen-0',
@@ -355,6 +360,11 @@ class AnimeStreamResolver {
     'hokkaido-gals',
     'archdemon-dilemma',
     'rakudai-kishi',
+    'black-clover-movie',
+    'overlord-movie',
+    'youjo-senki-movie',
+    'uma-musume-rttt-movie',
+    'uma-musume-new-era-movie',
   };
 
   /// Set of anime keys known to be incomplete or lacking authentic episode files.
@@ -1717,6 +1727,11 @@ class AnimeStreamResolver {
     if (!isNumericId && !isSpinOffOrExtra && (combined.contains('dosanko gal') || combined.contains('hokkaido gals') || id == 'hokkaido-gals') && season <= 1) return 'hokkaido-gals';
     if (!isNumericId && !isSpinOffOrExtra && (combined.contains('maou no ore ga dorei elf') || combined.contains('archdemon\'s dilemma') || id == 'archdemon-dilemma') && season <= 1) return 'archdemon-dilemma';
     if (!isNumericId && !isSpinOffOrExtra && (combined.contains('rakudai kishi') || combined.contains('chivalry of a failed knight') || id == 'rakudai-kishi') && season <= 1) return 'rakudai-kishi';
+    if (!isNumericId && (id == 'black-clover-movie' || combined.contains('sword of the wizard king') || combined.contains('mahou tei no ken'))) return 'black-clover-movie';
+    if (!isNumericId && (id == 'overlord-movie' || combined.contains('sei oukoku-hen') || combined.contains('sacred kingdom'))) return 'overlord-movie';
+    if (!isNumericId && (id == 'youjo-senki-movie' || ((combined.contains('youjo senki') || combined.contains('tanya the evil')) && combined.contains('movie') && !combined.contains('pasta')))) return 'youjo-senki-movie';
+    if (!isNumericId && (id == 'uma-musume-rttt-movie' || (combined.contains('road to the top') && combined.contains('movie')))) return 'uma-musume-rttt-movie';
+    if (!isNumericId && (id == 'uma-musume-new-era-movie' || combined.contains('beginning of a new era') || combined.contains('shinjidai no tobira') || combined.contains('shin jidai no tobira'))) return 'uma-musume-new-era-movie';
 
     // Jujutsu Kaisen
     if (combined.contains('jujutsu') ||
@@ -2849,6 +2864,11 @@ class AnimeStreamResolver {
     'hokkaido-gals': _buildHokkaidoGals(),
     'archdemon-dilemma': _buildArchdemonDilemma(),
     'rakudai-kishi': _buildRakudaiKishi(),
+    'black-clover-movie': _buildBlackCloverMovie(),
+    'overlord-movie': _buildOverlordMovie(),
+    'youjo-senki-movie': _buildYoujoSenkiMovie(),
+    'uma-musume-rttt-movie': _buildUmaMusumeRtttMovie(),
+    'uma-musume-new-era-movie': _buildUmaMusumeNewEraMovie(),
   };
 
   /// Returns an authentic episode title for the given anime and episode number
@@ -4181,6 +4201,21 @@ class AnimeStreamResolver {
       'Witch of the Deep Ocean V.S. Raikiri',
       'Another One: The Uncrowned Sword King I',
       'Another One: The Uncrowned Sword King II',
+    ],
+    'black-clover-movie': [
+      'Black Clover: Sword of the Wizard King',
+    ],
+    'overlord-movie': [
+      'Overlord: The Sacred Kingdom',
+    ],
+    'youjo-senki-movie': [
+      'Saga of Tanya the Evil: The Movie',
+    ],
+    'uma-musume-rttt-movie': [
+      'Uma Musume: Pretty Derby - Road to the Top',
+    ],
+    'uma-musume-new-era-movie': [
+      'Uma Musume: Pretty Derby - Beginning of a New Era',
     ],
   };
 
@@ -5954,6 +5989,66 @@ class AnimeStreamResolver {
   }
 
 
+
+  // --- Black Clover: Sword of the Wizard King (Movie, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildBlackCloverMovie() {
+    const itemId = 'kusathegrass-anime-black-clover-movie';
+    const file = '[AH] Black Clover Sword of the Wizard King - 01 (1080p).mkv.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
+
+  // --- Overlord: The Sacred Kingdom (Movie, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildOverlordMovie() {
+    const itemId = 'kusathegrass-anime-overlord-movie';
+    const file = '[SubsPlease] Overlord Movie - Sei Oukoku-hen - 01 (1080p) [6F88022D].mkv.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
+
+  // --- Youjo Senki: The Movie (Movie, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildYoujoSenkiMovie() {
+    const itemId = 'kusathegrass-anime-youjo-senki-movie';
+    const file = '[AH2] Youjo Senki - Movie - 01 (1080p).mkv.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
+
+  // --- Uma Musume: Pretty Derby - Road to the Top Movie (Movie, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildUmaMusumeRtttMovie() {
+    const itemId = 'kusathegrass-anime-umamusume-movies';
+    const file = '[Okay-Subs] Uma Musume Pretty Derby Road to the Top - 01 (2024) (BD 1080p)[28B885B4].mkv.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
+
+  // --- Uma Musume: Pretty Derby - Beginning of a New Era (Movie, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildUmaMusumeNewEraMovie() {
+    const itemId = 'kusathegrass-anime-umamusume-movies';
+    const file = '[tracen] Movie Umamusume Pretty Derby - Beginning of a New Era - 01 [1080p].mkv.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
 
   // --- 5 Centimeters per Second (Movie, Japanese Audio + English Sub 1080p) ---
   static List<_AnimeStreamEntry> _build5CmPerSecond() {
