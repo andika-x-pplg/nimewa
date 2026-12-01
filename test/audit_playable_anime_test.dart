@@ -5,7 +5,9 @@ import 'package:nimeva/data/services/anime_stream_service.dart';
 import 'package:nimeva/data/services/owner_video_repository.dart';
 
 void main() {
-  test('audit all authentic playable anime for playback, duplicates, and posters', () async {
+  test(
+    'audit all authentic playable anime for playback, duplicates, and posters',
+    () async {
     const service = AnimeStreamService(networkDelay: Duration.zero);
     final keys = [
       'demon-slayer',
@@ -64,6 +66,33 @@ void main() {
       'noragami',
       'youjo-senki',
       'food-wars-s1',
+      'overlord-s1',
+      'overlord-s2',
+      'overlord-s3',
+      'overlord-s4',
+      'danmachi-s1',
+      'danmachi-s2',
+      'danmachi-s3',
+      'danmachi-s4-p1',
+      'danmachi-s4-p2',
+      'danmachi-s5',
+      'tsukimichi-s1',
+      'tsukimichi-s2',
+      'arifureta-s1',
+      'arifureta-s2',
+      'arifureta-s3',
+      'bofuri-s1',
+      'bofuri-s2',
+      'cautious-hero',
+      'grimgar',
+      'kumo-desu-ga',
+      'worlds-finest-assassin',
+      'wrong-way-healing',
+      'otonari-s1',
+      'gotoubun-movie',
+      'hokkaido-gals',
+      'archdemon-dilemma',
+      'rakudai-kishi',
     ];
 
     final issues = <String>[];
@@ -129,7 +158,7 @@ void main() {
       isFalse,
     );
     expect(issues, isEmpty);
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('Boku no Kokoro S1 & S2 disabled until Japanese-audio subbed source exists, 9 added anime posters/IDs valid, and episode titles have no Sub Indo tag', () async {
     expect(AnimeStreamResolver.hasCompleteEpisodes('153152', 'Boku no Kokoro no Yabai Yatsu'), isFalse);
@@ -391,7 +420,7 @@ void main() {
       ['112625', 'The Disastrous Life of Saiki K.: Reawakened'],
       ['13469', 'Hyouka: What Should Be Had'],
       ['198888', 'Dorei Kara no Kitai to Hyouka...'],
-      ['101474', 'Violet Evergarden: Special'],
+      ['101917', 'Violet Evergarden: Special'],
       ['109190', 'Violet Evergarden: Eternity and the Auto Memory Doll'],
       ['105678', 'Violet Evergarden CM'],
       ['103047', 'Violet Evergarden: the Movie'],
@@ -399,6 +428,12 @@ void main() {
       ['120029', 'Bungo Stray Dogs WAN!'],
       ['189123', 'Bungo Stray Dogs WAN! 2'],
       ['98384', 'Bungo Stray Dogs: DEAD APPLE'],
+      ['133845', 'OVERLORD: The Sacred Kingdom'],
+      ['98873', 'Overlord: The Undead King'],
+      ['21676', 'Sword Oratoria: Is it Wrong to Try to Pick Up Girls in a Dungeon? On the Side'],
+      ['101166', 'Is It Wrong to Try to Pick Up Girls in a Dungeon?: Arrow of the Orion'],
+      ['103572', 'The Quintessential Quintuplets'],
+      ['109261', 'The Quintessential Quintuplets 2'],
       ['115832', 'Saga of Tanya the Evil: Operation Desert Pasta'],
       ['134869', 'Saga of Tanya the Evil Season 2'],
       ['100878', 'Saga of Tanya the Evil - the Movie -'],

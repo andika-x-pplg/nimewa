@@ -212,6 +212,33 @@ class AnimeStreamResolver {
     '20447': 'noragami',
     '21613': 'youjo-senki',
     '20923': 'food-wars-s1',
+    '20832': 'overlord-s1',
+    '98437': 'overlord-s2',
+    '101474': 'overlord-s3',
+    '133844': 'overlord-s4',
+    '20920': 'danmachi-s1',
+    '101167': 'danmachi-s2',
+    '112124': 'danmachi-s3',
+    '129196': 'danmachi-s4-p1',
+    '155211': 'danmachi-s4-p2',
+    '170732': 'danmachi-s5',
+    '125206': 'tsukimichi-s1',
+    '139518': 'tsukimichi-s2',
+    '100668': 'arifureta-s1',
+    '112323': 'arifureta-s2',
+    '154473': 'arifureta-s3',
+    '106479': 'bofuri-s1',
+    '116867': 'bofuri-s2',
+    '105156': 'cautious-hero',
+    '21428': 'grimgar',
+    '103632': 'kumo-desu-ga',
+    '129898': 'worlds-finest-assassin',
+    '137908': 'wrong-way-healing',
+    '143338': 'otonari-s1',
+    '131520': 'gotoubun-movie',
+    '155963': 'hokkaido-gals',
+    '156023': 'archdemon-dilemma',
+    '21092': 'rakudai-kishi',
     '1535': 'death-note',
     '113415': 'jujutsu-kaisen',
     '131573': 'jujutsu-kaisen-0',
@@ -301,6 +328,33 @@ class AnimeStreamResolver {
     'noragami',
     'youjo-senki',
     'food-wars-s1',
+    'overlord-s1',
+    'overlord-s2',
+    'overlord-s3',
+    'overlord-s4',
+    'danmachi-s1',
+    'danmachi-s2',
+    'danmachi-s3',
+    'danmachi-s4-p1',
+    'danmachi-s4-p2',
+    'danmachi-s5',
+    'tsukimichi-s1',
+    'tsukimichi-s2',
+    'arifureta-s1',
+    'arifureta-s2',
+    'arifureta-s3',
+    'bofuri-s1',
+    'bofuri-s2',
+    'cautious-hero',
+    'grimgar',
+    'kumo-desu-ga',
+    'worlds-finest-assassin',
+    'wrong-way-healing',
+    'otonari-s1',
+    'gotoubun-movie',
+    'hokkaido-gals',
+    'archdemon-dilemma',
+    'rakudai-kishi',
   };
 
   /// Set of anime keys known to be incomplete or lacking authentic episode files.
@@ -811,8 +865,7 @@ class AnimeStreamResolver {
     final isNumericId = int.tryParse(cleanId) != null;
     final isSpinOffOrExtra = combined.contains('movie') ||
         combined.contains('special') ||
-        combined.contains('ova') ||
-        combined.contains('ona') ||
+        RegExp(r'\b(ova|ona)\b').hasMatch(combined) ||
         combined.contains('wan!') ||
         combined.contains('mini anime') ||
         combined.contains('reawakened') ||
@@ -1489,15 +1542,17 @@ class AnimeStreamResolver {
       return 'tenki-no-ko';
     }
 
-    // Otonari no Tenshi-sama Season 2 (12 Episodes, Japanese Audio + English Sub 1080p)
-    if (combined.contains('otonari no tenshi') ||
-        combined.contains('angel next door spoils me rotten') ||
-        combined.contains('お隣の天使様') ||
-        id == '170019' ||
-        id == 'otonari-s2') {
-      if (season == 2 || id == '170019' || id == 'otonari-s2' || combined.contains('2nd season') || combined.contains('season 2') || combined.contains('rotten2')) {
+    // Otonari no Tenshi-sama Season 1 & 2 (12 Episodes each, Japanese Audio + English Sub 1080p)
+    if (!isNumericId &&
+        !isSpinOffOrExtra &&
+        (combined.contains('otonari no tenshi') ||
+            combined.contains('angel next door spoils me rotten') ||
+            combined.contains('お隣の天使様') ||
+            id.startsWith('otonari-'))) {
+      if (season == 2 || id == 'otonari-s2' || combined.contains('2nd season') || combined.contains('season 2') || combined.contains('rotten2')) {
         return 'otonari-s2';
       }
+      if (season <= 1) return 'otonari-s1';
     }
 
     // Zombie Land Saga (S1-S2, unavailable in Japanese audio + hardsub EN/ID MP4)
@@ -1633,6 +1688,35 @@ class AnimeStreamResolver {
     if (!isNumericId && !isSpinOffOrExtra && (combined.contains('noragami') || id == 'noragami') && !combined.contains('aragoto') && season <= 1) return 'noragami';
     if (!isNumericId && !isSpinOffOrExtra && (combined.contains('youjo senki') || combined.contains('tanya the evil') || id == 'youjo-senki') && season <= 1) return 'youjo-senki';
     if (!isNumericId && !isSpinOffOrExtra && (combined.contains('shokugeki no souma') || combined.contains('food wars') || id == 'food-wars-s1') && season <= 1) return 'food-wars-s1';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('dungeon ni deai') || combined.contains('danmachi') || combined.contains('pick up girls in a dungeon') || id.startsWith('danmachi-')) && !combined.contains('sword oratoria') && !combined.contains('orion')) {
+      if (season == 5 || id == 'danmachi-s5' || combined.contains('houjou no megami')) return 'danmachi-s5';
+      if (id == 'danmachi-s4-p2' || combined.contains('yakusai') || combined.contains('part 2')) return 'danmachi-s4-p2';
+      if (season == 4 || id == 'danmachi-s4-p1' || combined.contains('meikyuu') || combined.contains(' iv')) return 'danmachi-s4-p1';
+      if (season == 3 || id == 'danmachi-s3' || combined.contains(' iii')) return 'danmachi-s3';
+      if (season == 2 || id == 'danmachi-s2' || combined.contains(' ii')) return 'danmachi-s2';
+      if (season <= 1) return 'danmachi-s1';
+    }
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('tsuki ga michibiku') || combined.contains('tsukimichi') || combined.contains('moonlit fantasy') || id.startsWith('tsukimichi-'))) {
+      if (season == 2 || id == 'tsukimichi-s2' || combined.contains('2nd season') || combined.contains('season 2')) return 'tsukimichi-s2';
+      if (season <= 1) return 'tsukimichi-s1';
+    }
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('arifureta') || id.startsWith('arifureta-'))) {
+      if (season == 3 || id == 'arifureta-s3' || combined.contains('3rd season') || combined.contains('season 3')) return 'arifureta-s3';
+      if (season == 2 || id == 'arifureta-s2' || combined.contains('2nd season') || combined.contains('season 2')) return 'arifureta-s2';
+      if (season <= 1) return 'arifureta-s1';
+    }
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('bofuri') || combined.contains('bougyoryoku ni kyokufuri') || id.startsWith('bofuri-'))) {
+      if (season == 2 || id == 'bofuri-s2' || combined.contains('season 2') || combined.contains('omoimasu. 2') || combined.contains('omoimasu 2')) return 'bofuri-s2';
+      if (season <= 1) return 'bofuri-s1';
+    }
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('shinchou yuusha') || combined.contains('cautious hero') || id == 'cautious-hero') && season <= 1) return 'cautious-hero';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('grimgar') || id == 'grimgar') && season <= 1) return 'grimgar';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('kumo desu ga') || combined.contains('so i\'m a spider') || id == 'kumo-desu-ga') && season <= 1) return 'kumo-desu-ga';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('sekai saikou no ansatsusha') || combined.contains('world\'s finest assassin') || id == 'worlds-finest-assassin') && season <= 1) return 'worlds-finest-assassin';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('chiyu mahou') || combined.contains('wrong way to use healing') || id == 'wrong-way-healing') && season <= 1) return 'wrong-way-healing';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('dosanko gal') || combined.contains('hokkaido gals') || id == 'hokkaido-gals') && season <= 1) return 'hokkaido-gals';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('maou no ore ga dorei elf') || combined.contains('archdemon\'s dilemma') || id == 'archdemon-dilemma') && season <= 1) return 'archdemon-dilemma';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('rakudai kishi') || combined.contains('chivalry of a failed knight') || id == 'rakudai-kishi') && season <= 1) return 'rakudai-kishi';
 
     // Jujutsu Kaisen
     if (combined.contains('jujutsu') ||
@@ -1871,13 +1955,20 @@ class AnimeStreamResolver {
       return 'horimiya';
     }
 
-    // 5-toubun no Hanayome
+    // 5-toubun no Hanayome (Movie only; S1-S2 are Dual-Audio)
     if (combined.contains('5-toubun') ||
         combined.contains('gotoubun') ||
         combined.contains('quintessential quintuplets') ||
         combined.contains('五等分') ||
         id == 'gotoubun-special' ||
+        id == 'gotoubun-movie' ||
         id == 'gotoubun') {
+      if (!isNumericId &&
+          (id == 'gotoubun-movie' ||
+              combined.contains('movie') ||
+              combined.contains('film'))) {
+        return 'gotoubun-movie';
+      }
       return 'gotoubun';
     }
 
@@ -1940,14 +2031,22 @@ class AnimeStreamResolver {
       return 'parasyte';
     }
 
-    // Overlord
-    if (combined.contains('overlord') ||
-        combined.contains('ainz') ||
-        combined.contains('nazarick') ||
-        combined.contains('オーバーロード') ||
-        id == 'overlord-movie' ||
-        id == 'overlord') {
-      return 'overlord';
+    // Overlord (S1-S4)
+    if (!isNumericId &&
+        !isSpinOffOrExtra &&
+        !combined.contains('pleiades') &&
+        !combined.contains('sacred kingdom') &&
+        !combined.contains('undead king') &&
+        !combined.contains('dark hero') &&
+        (combined.contains('overlord') ||
+            combined.contains('ainz') ||
+            combined.contains('nazarick') ||
+            combined.contains('オーバーロード') ||
+            id.startsWith('overlord-'))) {
+      if (season == 4 || id == 'overlord-s4' || combined.contains('overlord iv')) return 'overlord-s4';
+      if (season == 3 || id == 'overlord-s3' || combined.contains('overlord iii')) return 'overlord-s3';
+      if (season == 2 || id == 'overlord-s2' || combined.contains('overlord ii')) return 'overlord-s2';
+      if (season <= 1) return 'overlord-s1';
     }
 
     // Tate no Yuusha
@@ -2723,6 +2822,33 @@ class AnimeStreamResolver {
     'noragami': _buildNoragami(),
     'youjo-senki': _buildYoujoSenki(),
     'food-wars-s1': _buildFoodWarsS1(),
+    'overlord-s1': _buildOverlordS1(),
+    'overlord-s2': _buildOverlordS2(),
+    'overlord-s3': _buildOverlordS3(),
+    'overlord-s4': _buildOverlordS4(),
+    'danmachi-s1': _buildDanmachiS1(),
+    'danmachi-s2': _buildDanmachiS2(),
+    'danmachi-s3': _buildDanmachiS3(),
+    'danmachi-s4-p1': _buildDanmachiS4P1(),
+    'danmachi-s4-p2': _buildDanmachiS4P2(),
+    'danmachi-s5': _buildDanmachiS5(),
+    'tsukimichi-s1': _buildTsukimichiS1(),
+    'tsukimichi-s2': _buildTsukimichiS2(),
+    'arifureta-s1': _buildArifuretaS1(),
+    'arifureta-s2': _buildArifuretaS2(),
+    'arifureta-s3': _buildArifuretaS3(),
+    'bofuri-s1': _buildBofuriS1(),
+    'bofuri-s2': _buildBofuriS2(),
+    'cautious-hero': _buildCautiousHero(),
+    'grimgar': _buildGrimgar(),
+    'kumo-desu-ga': _buildKumoDesuGa(),
+    'worlds-finest-assassin': _buildWorldsFinestAssassin(),
+    'wrong-way-healing': _buildWrongWayHealing(),
+    'otonari-s1': _buildOtonariS1(),
+    'gotoubun-movie': _buildGotoubunMovie(),
+    'hokkaido-gals': _buildHokkaidoGals(),
+    'archdemon-dilemma': _buildArchdemonDilemma(),
+    'rakudai-kishi': _buildRakudaiKishi(),
   };
 
   /// Returns an authentic episode title for the given anime and episode number
@@ -3651,6 +3777,410 @@ class AnimeStreamResolver {
       'The Little Queen',
       'The Individualistic Association',
       'The Banquet of Warriors',
+    ],
+    'overlord-s1': [
+      'End and Beginning',
+      'Floor Guardians',
+      'Battle at Carne Village',
+      'Ruler of Death',
+      'Two Venturers',
+      'Journey',
+      'Wise King of Forest',
+      'Twin Swords of Slashing Death',
+      'The Dark Warrior',
+      'True Vampire',
+      'Confusion and Understanding',
+      'The Bloody Valkyrie',
+      'Player VS Non Player Character',
+    ],
+    'overlord-s2': [
+      'The Dawn of Despair',
+      'Departure',
+      'Lizard Men, Gathering',
+      'Army of Death',
+      'The Freezing God',
+      'Those Who Pick Up, Those Who Are Picked Up',
+      'Blue Roses',
+      'A Boy\'s Feeling',
+      'Soaring Sparks of Fire',
+      'Disturbance Begins in the Royal Capital',
+      'Jaldabaoth',
+      'The Final Battle of the Disturbance',
+      'The Ultimate Trump Card',
+    ],
+    'overlord-s3': [
+      'A Ruler\'s Melancholy',
+      'Carne Village Once More',
+      'Enri\'s Tumultuous and Busy Days',
+      'The Giant of the East, the Demon Snake of the West',
+      'The Two Leaders',
+      'Invitation to Death',
+      'Butterfly Entangled in a Spider\'s Web',
+      'A Handful of Hope',
+      'War of Words',
+      'Preparation for War',
+      'Another Battle',
+      'Massacre',
+      'PV',
+    ],
+    'overlord-s4': [
+      'Sorcerous Nation of Ainz Ooal Gown',
+      'Re-Estize Kingdom',
+      'Baharuth Empire',
+      'The Ruler of Conspiracy',
+      'In Pursuit of the Land of Dwarves',
+      'The Impending Crisis',
+      'Frost Dragon Lord',
+      'An Unexpected Move',
+      'Countdown to Extinction',
+      'The Last King',
+      'Well-Prepared Traps',
+      'Invasion of the Royal Capital',
+      'The Witch of the Falling Kingdom',
+    ],
+    'danmachi-s1': [
+      'Adventurer (Bell Cranel)',
+      'Monster Festival (Monsterphilia)',
+      'The Blade of a God (Hestia Knife)',
+      'The Weak (Supporter)',
+      'Magic Book (Grimoire)',
+      'Reason (Liliruca Arde)',
+      'Sword Princess (Ais Wallenstein)',
+      'Wanting To Be A Hero (Argonaut)',
+      'Blacksmith (Welf Crozzo)',
+      'Procession of Monsters (Pass Parade)',
+      'Labyrinth Utopia (Under Resort)',
+      'Evil Intentions (Show)',
+      'The Story of a Familia (Familia Myth)',
+    ],
+    'danmachi-s2': [
+      'Banquet of the Gods (Party)',
+      'Sun God (Apollo)',
+      'Gathering (Conversion)',
+      'War Game (War Game)',
+      'The Hearthfire Mansion (Home)',
+      'City of Lust (Ishtar Familia)',
+      'Fox Person (Renard)',
+      'Killing Stone (Ephemeral Dreams)',
+      'War Prostitutes (Berbera)',
+      'Longing to Be a Hero (Argonaut)',
+      'Army\'s Advance (Rakia)',
+      'Goddess and Child (Song of Love)',
+    ],
+    'danmachi-s3': [
+      'Wiene (Dragon\'s Daughter)',
+      'Monster (One Wing)',
+      'Xenos (Outliers)',
+      'Aspiration (Distant Dream)',
+      'Ikelos Familia (King of Atrocity)',
+      'Knossos (Man-Made Labyrinth)',
+      'Dix Perdix (The Dreams of Beasts)',
+      'Bell Cranel (The Fool)',
+      'Stigma (Downfall)',
+      'Invisible (Forced Breakthrough)',
+      'Ultra Soul (Decisive Battle)',
+      'Argonaut (Hero\'s Return)',
+    ],
+    'danmachi-s4-p1': [
+      'Prelude (Night Before Departure)',
+      'The Great Falls',
+      'Parasite (Viscum Album)',
+      'Mermaid (The Girl of Water City)',
+      'Argo Vesta (Heroic Slash of Holy Flame)',
+      'Rabbit\'s Foot',
+      'Cassandra Ilion (Dream Seer)',
+      'Mirabilis (Chaos)',
+      'Lambton (Ill Omen)',
+      'Juggernaut (The Destroyer)',
+      'Endless (Brutal)',
+    ],
+    'danmachi-s4-p2': [
+      'Amphisbaena (A Song of Despair)',
+      'Morgue (Victim)',
+      'Daphne Lauros (Friend)',
+      'Ignis (Flame)',
+      'Welf Crozzo (Shikou)',
+      'White Palace (White Labyrinth)',
+      'Desperate (Dungeon Do-or-Die Time)',
+      'Colosseum (Arena)',
+      'Astrea Familia (Heroic Death)',
+      'Shirthe (Starting Over)',
+      'Destin (Home)',
+    ],
+    'danmachi-s5': [
+      'Syr',
+      'Hestia',
+      'Liliruca Arde',
+      'Sanjouno Haruhime',
+      'Ais Wallenstein',
+      'Freya',
+      'Renard',
+      'Cat Person',
+      'Horn',
+      'Field of War',
+      'Runaway Goddess',
+      'Goddess of Fertility',
+      'War Game',
+      'Confrontation',
+      'Familia Myth',
+    ],
+    'tsukimichi-s1': [
+      'Failed... Hero',
+      'Black Spider of Disaster',
+      'Human Shock',
+      'Too Late',
+      'The Greedy Wagon\'s Journey',
+      'The Melancholy of Handsome Middle-Aged Men',
+      'Wondrous Medicine Production',
+      'Demiplane Ranking',
+      'Eat or Be Eaten',
+      'Hidden Ogre Village',
+      'Goodbye',
+      'Guided by the Moon...',
+    ],
+    'tsukimichi-s2': [
+      'What? Moon over the Ruined Castle?',
+      'The Heroes Are a Couple of Beauties',
+      'Stellar Wars',
+      'Why Am I a Teacher?!',
+      'Student and Teacher',
+      'Dissatisfaction and Trouble',
+      'Colorless Days and Extracurricular Activities',
+      'A Violent Riot in the Academy Town',
+      'Evil Lurking in the Capital',
+      'A Stormy School Festival',
+      'Three Colors',
+      'A Monster\'s Flower Blooming in the Wasteland',
+      'The Labyrinth and the Dragon',
+      'Recollections',
+      'A Small Step Forward',
+      'A Trap and a Dangerous Gamble',
+      'True Intentions and Intentional Truths',
+      'The Two Paths',
+      'Makoto\'s Relationship with Demons',
+      'A Distant Memory',
+      'The Demon King\'s True Identity',
+      'A Clash of Giants',
+      'The Battle of Tsige',
+      'A Gathering of Monsters',
+      'Moonlit Journey',
+    ],
+    'arifureta-s1': [
+      'The Monster of the Abyss',
+      'Pandora\'s Box',
+      'The Golden Vampire Princess',
+      'Guardian of the Depths',
+      'The Maverick\'s Lair',
+      'Worthless Rabbit',
+      'The Great Reisen Labyrinth',
+      'Reunion with the Past',
+      'Dragon Slayer',
+      'The Shifting Mountain Range',
+      'The Monster\'s Day Off',
+      'A Looming Shadow',
+      'The Best at Being the Worst',
+    ],
+    'arifureta-s2': [
+      'Irregular',
+      'Burning Light',
+      'Black and White',
+      'Reunion',
+      'Memories from the Bottom of the Sea',
+      'Someone Important',
+      'A New Vow',
+      'Disturbing Shadow',
+      'Invasion of the Royal Capital',
+      'God\'s Apostle',
+      'Betrayal',
+      'A New Journey',
+    ],
+    'arifureta-s3': [
+      'Haulias Assemble',
+      'Roar of Revolution',
+      'The Princess\'s Ordeal',
+      'The Empire VS the Strongest Rabbits',
+      'The Hero Returns',
+      'Haltina\'s Labyrinth',
+      'A Devilish Trial',
+      'Grab Hold of Hope',
+      'Changing Heart',
+      'The Final Labyrinth',
+      'Charging Emotions',
+      'True Heart',
+      'Thank God She\'s Still a Pervert!',
+      'The Overpowered Vampire Princess and the Godlike Rabbit\'s Grand Battle',
+      'What Makes a Hero',
+      'The Key to the World',
+    ],
+    'bofuri-s1': [
+      'Defense and First Battle',
+      'Defense and Friends',
+      'Defense and Reaching Second Level',
+      'Defense and Second Event',
+      'Defense and Spoils of War',
+      'Defense and Reinforcements',
+      'Defense and Upgrades',
+      'Defense and Third Event',
+      'Defense and Fourth Event',
+      'Defense and Attack',
+      'Defense and Mighty Foe',
+      'Defense and Bonds',
+    ],
+    'bofuri-s2': [
+      'Maxing Defense and Christmas',
+      'Maxing Defense, Level 5, and Level 6',
+      'Maxing Defense and the Seventh Event',
+      'Maxing Defense and Tower Conquest',
+      'Maxing Defense and Tentacles',
+      'Maxing Defense and Tame Monsters',
+      'Maxing Defense and Hunting for Crystals',
+      'Maxing Defense and the Eighth Event',
+      'Maxing Defense and Setting Up a Base',
+      'Maxing Defense and New Teams',
+      'Maxing Defense and New Parties',
+      'Maxing Defense and the Big Final Battle',
+    ],
+    'cautious-hero': [
+      'This Hero Is Too Arrogant',
+      'Too Much For a Novice Goddess to Bear',
+      'This Hero Is Too Self-Serving',
+      'I So Don\'t Need Any Allies',
+      'This Goddess Is Too Spooky',
+      'The Great Dragon Mother Is Too Sneaky',
+      'This Lady Knight Is Too Doglike',
+      'Neat and Tidy but Overly Nymphomaniacal',
+      'This Reaper Is Just Too Invincible',
+      'This Man Is Too Strong for Being So Old',
+      'The Truth Is Too Much to Bear',
+      'The Hero Is Overpowered But Overly Cautious',
+    ],
+    'grimgar': [
+      'Whisper, Chant, Prayer, Awaken',
+      'Long Day of the Trainee Volunteer Soldier',
+      'Are Goblin Pouches Filled with Our Dreams?',
+      'Sky Dancing with Ash',
+      'Crying Doesn\'t Mean You\'re Weak. Enduring Doesn\'t Mean You\'re Strong.',
+      'Her Circumstances',
+      'They Were Called Goblin Slayers',
+      'In My Memories with You',
+      'How to Rest',
+      'I\'m Not Fit to Be a Leader',
+      'Between Life and Death',
+      'See You Tomorrow...',
+    ],
+    'kumo-desu-ga': [
+      'Reincarnation, in Another World?',
+      'My House, On Fire?',
+      'Earth Wyrm (Dragon), Bad News?',
+      'Monkey, Wha—?',
+      'Does Catfish, Taste Good?',
+      'The Hero, and the Demon Lord?',
+      'Springtime, for Princes?',
+      'Am I, Dead?',
+      'I Can\'t Speak, Isekai?',
+      'Who Is This, Geezer?',
+      'Next Time, Is the Big Battle?',
+      'My Battle Has, Only Just Begun?',
+      'Yay, The Outside, I\'m Free?',
+      'You\'re Rebelling? I\'m, Self-Deprecating',
+      'Did Mother, Send These Annoying Puppet Spiders?',
+      'Am I Getting Ahead Of Myself?',
+      'What am I doing?',
+      'You guys are kind of awful, huh?',
+      'I guess this is a class reunion?',
+      'This isn\'t my fault, is it?',
+      'So, I\'m not in this one, am I?',
+      'Be Forever, Me?',
+      'My old friend, why...?',
+      'So I\'m Still a Spider, So What?',
+    ],
+    'worlds-finest-assassin': [
+      'Quantum of Trust',
+      'Deal of Reincarnation',
+      'Magic of Bonds',
+      'Plan of Goddess',
+      'Qualifications of Assassins',
+      'Residence of Girls',
+      'Life of Falsehood',
+      'Rites of Choice',
+      'Compensation for Assassination',
+      'First of Dates',
+      'Choice of Betrayal',
+      'Battle of Assassin',
+    ],
+    'wrong-way-healing': [
+      'Dragged into Another World!',
+      'The Training from Hell Begins!',
+      'Brutal! The Darkness of Llinger!',
+      'Rescue Team Member Usato!',
+      'Usato, Back in the Forest!',
+      'Impending Danger...!',
+      'A Night of Decisions!',
+      'Battalion Commander Rose',
+      'The End and the Beginning',
+      'Unhinged?! The Black Knight Appears!',
+      'Wham! Ultimate Healing Punch!',
+      'The True Face of the Black Knight!',
+      'The Journey Begins!',
+    ],
+    'otonari-s1': [
+      'Meet the Angel',
+      'Dinner with the Angel',
+      'Reward for the Angel',
+      'The Angel in the Christmas',
+      'Hatsumode with the Angel',
+      'A Gift from the Angel',
+      'A Promise with the Angel',
+      'The Angel in the New Term',
+      'Going Out with the Angel',
+      'The Angel in the Dream',
+      'The Angel Next Door Spoils Me Rotten',
+      'Say Goodbye to My Cowardice',
+    ],
+    'gotoubun-movie': [
+      'The Quintessential Quintuplets Movie',
+    ],
+    'hokkaido-gals': [
+      'Hokkaido Gals Are Super Adorable!',
+      'It\'s Super Warm Inside the Snow Fort',
+      'Akino-san Is Super Unfriendly',
+      'Nighttime Calls Are Super Ticklish',
+      'Super Bitter, Super Sweet',
+      'Natsukawa-Senpai Is Super Good-Looking',
+      'Final Exams Are Super Hard',
+      'Yakiniku with Friends Is Super Delish',
+      'Lake Abashiri Is Super Relaxing',
+      'Time Flies Super Fast',
+      'Youth Hits Super Hard in the Feels',
+      'Life Without You Feels Super Off',
+    ],
+    'archdemon-dilemma': [
+      'First Love Is Like a Nasty Disease That Everyone Catches Once',
+      'First Love With Social Anxiety Tastes a Lot Like Moldy Bread',
+      'The Quieter They Are, The Devastatingly Scarier They Are When Mad',
+      'When An Archdemon Offers You Anything, You\'re Better Off Saying No',
+      'Heartbreak Can Be Literally, Physically Painful',
+      'If You\'re An Archdemon, You\'re Almost Obligated To Act Outrageously',
+      'Even An Archdemon Should Know Better Than To Hit A Child',
+      'I Found a Dragon and I Guess She\'s My Daughter Now',
+      'The Angelic Knight Situation Sounds Like a Mess I\'d Rather Not Get Involved In',
+      'Of Course Parents Panic When Their Daughter Runs Away From Home',
+      'It\'s Still Apparently an Angelic Knight\'s Duty To Slay Wicked Beasts',
+      'Music At Night Is Lovely, But Maybe Too Much When You\'re Socially Awkward',
+    ],
+    'rakudai-kishi': [
+      'The Worst One I',
+      'The Worst One II',
+      'The Worst One III',
+      'The Worst One IV',
+      'The Experience of the Princess',
+      'Sword Eater I',
+      'Sword Eater II',
+      'Sword Eater III',
+      'Princess\' Vacation',
+      'Witch of the Deep Ocean V.S. Raikiri',
+      'Another One: The Uncrowned Sword King I',
+      'Another One: The Uncrowned Sword King II',
     ],
   };
 
@@ -4599,6 +5129,817 @@ class AnimeStreamResolver {
       '[AH] Food Wars - 22 (1080p).mkv.mp4',
       '[AH] Food Wars - 23 (1080p).mkv.mp4',
       '[AH] Food Wars - 24 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+
+
+  // --- Overlord (13 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildOverlordS1() {
+    const itemId = 'kusathegrass-anime-overlord-s1';
+    const files = [
+      '[AH] Overlord S1 - 01 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 02 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 03 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 04 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 05 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 06 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 07 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 08 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 09 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 10 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 11 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 12 (1080p).mkv.mp4',
+      '[AH] Overlord S1 - 13 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Overlord II (13 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildOverlordS2() {
+    const itemId = 'kusathegrass-anime-overlord-s2';
+    const files = [
+      '[AH] Overlord S2 - 01 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 02 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 03 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 04 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 05 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 06 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 07 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 08 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 09 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 10 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 11 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 12 (1080p).mkv.mp4',
+      '[AH] Overlord S2 - 13 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Overlord III (13 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildOverlordS3() {
+    const itemId = 'kusathegrass-anime-overlord-s3';
+    const files = [
+      '[AH] Overlord S3 - 01 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 02 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 03 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 04 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 05 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 06 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 07 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 08 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 09 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 10 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 11 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 12 (1080p).mkv.mp4',
+      '[AH] Overlord S3 - 13 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Overlord IV (13 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildOverlordS4() {
+    const itemId = 'kusathegrass-anime-overlord-s4';
+    const files = [
+      '[SubsPlease] Overlord IV - 01 (1080p) [75B1432B].mkv.mp4',
+      '[SubsPlease] Overlord IV - 02 (1080p) [2D800FBA].mkv.mp4',
+      '[SubsPlease] Overlord IV - 03 (1080p) [075402CC].mkv.mp4',
+      '[SubsPlease] Overlord IV - 04 (1080p) [A82EA4CE].mkv.mp4',
+      '[SubsPlease] Overlord IV - 05 (1080p) [7F44AF47].mkv.mp4',
+      '[SubsPlease] Overlord IV - 06 (1080p) [C5CC5C98].mkv.mp4',
+      '[SubsPlease] Overlord IV - 07 (1080p) [BE9A3616].mkv.mp4',
+      '[SubsPlease] Overlord IV - 08 (1080p) [0B85E935].mkv.mp4',
+      '[SubsPlease] Overlord IV - 09 (1080p) [C846626C].mkv.mp4',
+      '[SubsPlease] Overlord IV - 10 (1080p) [1583FDEF].mkv.mp4',
+      '[SubsPlease] Overlord IV - 11 (1080p) [CA13A42A].mkv.mp4',
+      '[SubsPlease] Overlord IV - 12 (1080p) [BB73CD10].mkv.mp4',
+      '[SubsPlease] Overlord IV - 13 (1080p) [85B0A2E0].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka (13 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildDanmachiS1() {
+    const itemId = 'kusathegrass-anime-danmachi-s1';
+    const files = [
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 01 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 02 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 03 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 04 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 05 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 06 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 07 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 08 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 09 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 10 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 11 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 12 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka - 13 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka II (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildDanmachiS2() {
+    const itemId = 'kusathegrass-anime-danmachi-s2';
+    const files = [
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 01 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 02 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 03 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 04 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 05 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 06 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 07 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 08 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 09 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 10 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 11 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S2 - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka III (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildDanmachiS3() {
+    const itemId = 'kusathegrass-anime-danmachi-s3';
+    const files = [
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 01 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 02 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 03 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 04 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 05 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 06 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 07 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 08 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 09 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 10 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 11 (1080p).mkv.mp4',
+      '[AH] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S3 - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka IV: Shin Shou Meikyuu-hen (11 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildDanmachiS4P1() {
+    const itemId = 'kusathegrass-anime-danmachi-s4-p1';
+    const files = [
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 01 (1080p) [1EFD929B].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 02 (1080p) [8CB7E839].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 03 (1080p) [25F38A7A].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 04 (1080p) [AFB7DB06].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 05 (1080p) [074A7C5D].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 06 (1080p) [3F91E160].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 07 (1080p) [36067480].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 08 (1080p) [E70EAB12].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 09 (1080p) [583F8F47].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 10 (1080p) [237F7F6C].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4v - 11 (1080p) [B850B307].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka IV: Shin Shou Yakusai-hen (11 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildDanmachiS4P2() {
+    const itemId = 'kusathegrass-anime-danmachi-s4-p2';
+    const files = [
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 12 (1080p) [8D8395C0].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 13 (1080p) [1726DF3D].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 14 (1080p) [451BC405].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 15 (1080p) [6F383A1C].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 16 (1080p) [000072E6].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 17 (1080p) [8F789CBF].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 18 (1080p) [CCDBA9B3].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 19 (1080p) [704264B5].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 20 (1080p) [60447DFB].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 21 (1080p) [67E11B7F].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S4 - 22 (1080p) [0A69F0D3].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V: Houjou no Megami-hen (15 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildDanmachiS5() {
+    const itemId = 'kusathegrass-anime-danmachi-s5';
+    const files = [
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 01 (1080p) [FBDB99BE].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 02 (1080p) [2FB39225].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 03 (1080p) [56A71442].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 04 (1080p) [438BBBF0].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 05 (1080p) [8BFA3786].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 06 (1080p) [69015C75].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 07 (1080p) [BCDB81EB].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 08 (1080p) [03B3F84C].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 09 (720p) [B8F57A33].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 10 (1080p) [4A7776D8].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 11 (1080p) [1F8D5F39].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 12 (1080p) [1FBDB8D4].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 13 (1080p) [E6A41492].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 14 (1080p) [4B1E0E67].mkv.mp4',
+      '[SubsPlease] Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka S5 - 15 (1080p) [3950A44E].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Tsuki ga Michibiku Isekai Douchuu (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildTsukimichiS1() {
+    const itemId = 'kusathegrass-anime-tsuki-ga-michibiku-isekai-douchuu-s1_202607';
+    const files = [
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 01 (1080p) [01C7CBAB].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 02 (1080p) [FB517EDF].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 03 (1080p) [DE742947].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 04 (1080p) [AFD16B72].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 05 (1080p) [B51A884C].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 06 (1080p) [071AB9CF].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 07 (1080p) [FC3FEE93].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 08 (1080p) [5E9289FD].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 09 (1080p) [25924ADF].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 10 (1080p) [F2D69B07].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 11 (1080p) [06625EC3].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu - 12 (1080p) [58D71B40].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Tsuki ga Michibiku Isekai Douchuu 2nd Season (25 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildTsukimichiS2() {
+    const itemId = 'kusathegrass-anime-tsuki-ga-michibiku-isekai-douchuu-s1';
+    const files = [
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 01 (1080p) [0316510F].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 02 (1080p) [E5D6061E].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 03 (1080p) [889DF30C].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 04 (1080p) [42701197].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 05 (1080p) [7CD6B404].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 06 (1080p) [605EA3E8].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 07 (1080p) [E03897F1].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 08 (1080p) [38847B3D].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 09 (1080p) [D2488616].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 10 (1080p) [33E6233B].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 11 (1080p) [95EB7602].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 12 (1080p) [93968474].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 13 (1080p) [4D86F9F7].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 14 (1080p) [70820FE7].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 15 (1080p) [9322E76F].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 16 (1080p) [288D1E99].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 17 (1080p) [8923E2AB].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 18 (1080p) [44A88C4D].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 19 (1080p) [872E7758].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 20 (1080p) [AB625995].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 21 (1080p) [10DBF1A6].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 22 (1080p) [9E6EE6EA].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 23 (1080p) [1A27D7F0].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 24 (1080p) [6D100C4E].mkv.mp4',
+      '[SubsPlease] Tsuki ga Michibiku Isekai Douchuu S2 - 25 (1080p) [DBAA737D].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Arifureta Shokugyou de Sekai Saikyou (13 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildArifuretaS1() {
+    const itemId = 'kusathegrass-anime-arifureta-s1';
+    const files = [
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 01 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 02 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 03 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 04 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 05 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 06 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 07 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 08 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 09 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 10 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 11 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 12 (1080p).mkv.mp4',
+      '[AH2] Arifureta Shokugyou de Sekai Saikyou - 13 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Arifureta Shokugyou de Sekai Saikyou 2nd season (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildArifuretaS2() {
+    const itemId = 'kusathegrass-anime-arifureta-s2';
+    const files = [
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 01 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 02 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 03 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 04 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 05 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 06 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 07 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 08 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 09 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 10 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 11 (1080p).mkv.mp4',
+      '[AH] Arifureta Shokugyou de Sekai Saikyou S2 - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Arifureta Shokugyou de Sekai Saikyou 3rd season (16 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildArifuretaS3() {
+    const itemId = 'kusathegrass-anime-arifureta-s3';
+    const files = [
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 01 (1080p) [86E44066].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 02 (1080p) [72F0C7F8].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 03 (1080p) [D46EF284].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 04 (1080p) [F12B90FB].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 05 (1080p) [04F304B0].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 06 (1080p) [871AE482].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 07 (1080p) [1502E15F].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 08 (1080p) [AA01E6B2].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 09 (1080p) [EC7D7C29].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 10 (1080p) [C2F24866].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 11 (1080p) [95166ECE].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 12 (1080p) [259D44E9].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 13 (1080p) [ACAB43BC].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 14 (1080p) [C8EEE8EC].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 15 (1080p) [E3BF6091].mkv.mp4',
+      '[SubsPlease] Arifureta Shokugyou de Sekai Saikyou S3 - 16 (1080p) [5A24432B].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Itai no wa Iya nano de Bougyoryoku ni Kyokufuri Shitai to Omoimasu. (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildBofuriS1() {
+    const itemId = 'kusathegrass-anime-bofuri-s1';
+    const files = [
+      '[AH] Bofuri - 01 (1080p).mkv.mp4',
+      '[AH] Bofuri - 02 (1080p).mkv.mp4',
+      '[AH] Bofuri - 03 (1080p).mkv.mp4',
+      '[AH] Bofuri - 04 (1080p).mkv.mp4',
+      '[AH] Bofuri - 05 (1080p).mkv.mp4',
+      '[AH] Bofuri - 06 (1080p).mkv.mp4',
+      '[AH] Bofuri - 07 (1080p).mkv.mp4',
+      '[AH] Bofuri - 08 (1080p).mkv.mp4',
+      '[AH] Bofuri - 09 (1080p).mkv.mp4',
+      '[AH] Bofuri - 10 (1080p).mkv.mp4',
+      '[AH] Bofuri - 11 (1080p).mkv.mp4',
+      '[AH] Bofuri - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Itai no wa Iya nano de Bougyoryoku ni Kyokufuri Shitai to Omoimasu. 2 (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildBofuriS2() {
+    const itemId = 'kusathegrass-anime-bofuri-s2';
+    const files = [
+      '[SubsPlease] Bofuri S2 - 01 (1080p) [36DF7258].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 02 (1080p) [2B4A4CFB].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 03 (1080p) [0E991D75].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 04 (1080p) [2E47312C].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 05 (1080p) [BC20844B].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 06 (1080p) [EE509722].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 07 (1080p) [98CB30F1].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 08 (1080p) [D6309B7A].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 09 (1080p) [D7817D4E].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 10 (1080p) [F7B8229C].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 11 (1080p) [84DAFBD9].mkv.mp4',
+      '[SubsPlease] Bofuri S2 - 12 (1080p) [246CE135].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Shinchou Yuusha: Kono Yuusha ga Ore TUEEE Kuse ni Shinchou Sugiru (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildCautiousHero() {
+    const itemId = 'kusathegrass-anime-cautious-hero-s1';
+    const files = [
+      '[AH2] Cautious Hero - 01 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 02 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 03 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 04 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 05 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 06 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 07 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 08 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 09 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 10 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 11 (1080p).mkv.mp4',
+      '[AH2] Cautious Hero - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Hai to Gensou no Grimgar (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildGrimgar() {
+    const itemId = 'kusathegrass-anime-grimgar-of-fantasy-and-ash-s1';
+    const files = [
+      '[AH] Grimgar of Fantasy and Ash - 01 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 02 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 03 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 04 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 05 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 06 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 07 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 08 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 09 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 10 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 11 (1080p).mkv.mp4',
+      '[AH] Grimgar of Fantasy and Ash - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Kumo desu ga, Nani ka? (24 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildKumoDesuGa() {
+    const itemId = 'kusathegrass-anime-kumo-desu-ga-nanika-s1';
+    const files = [
+      '[AH] Kumo Desu ga Nanika - 01 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 02 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 03 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 04 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 05 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 06 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 07 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 08 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 09 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 10 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 11 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 12 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 13 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 14 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 15 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 16 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 17 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 18 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 19 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 20 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 21 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 22 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 23 (1080p).mkv.mp4',
+      '[AH] Kumo Desu ga Nanika - 24 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Sekai Saikou no Ansatsusha, Isekai Kizoku ni Tensei suru (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildWorldsFinestAssassin() {
+    const itemId = 'kusathegrass-anime-the-world-finest-assassin-gets-reincarnated-s1';
+    const files = [
+      '[Legion] Ansatsu Kizokun - 01 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 02 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 03 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 04 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 05 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 06 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 07 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 08 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 09 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 10 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 11 (1080p).mkv.mp4',
+      '[Legion] Ansatsu Kizokun - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Chiyu Mahou no Machigatta Tsukaikata (13 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildWrongWayHealing() {
+    const itemId = 'kusathegrass-anime-the-wrong-way-to-use-healing-magic-s1';
+    const files = [
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 01 (1080p) [C3E96C7A].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 02 (1080p) [E1610EB6].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 03 (1080p) [2D53325C].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 04 (1080p) [AA1570A5].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 05 (1080p) [B7DA24B6].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 06 (1080p) [75429391].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 07 (1080p) [408E5C23].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 08 (1080p) [9C091E10].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 09 (1080p) [CEAAB443].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 10 (1080p) [9622EEFC].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 11 (1080p) [E81B4468].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 12 (1080p) [3432FA84].mkv.mp4',
+      '[SubsPlease] Chiyu Mahou no Machigatta Tsukaikata - 13 (1080p) [DA85F4F0].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildOtonariS1() {
+    const itemId = 'kusathegrass-anime-angel-next-door-s1';
+    const files = [
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 01 (1080p) [9330289F].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 02 (1080p) [78E62FBE].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 03 (1080p) [68F34BA7].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 04 (1080p) [D3313D61].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 05 (1080p) [62FD89D1].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 06 (1080p) [08532B62].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 07 (1080p) [360C964D].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 08 (1080p) [0E6F1BE0].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 09 (1080p) [B977DAEE].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 10 (1080p) [FCA78CB5].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 11 (1080p) [836E84C0].mkv.mp4',
+      '[SubsPlease] Otonari no Tenshi-sama ni Itsunomanika Dame Ningen ni Sareteita Ken - 12 (1080p) [E7C9118B].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Go-toubun no Hanayome Movie (1 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildGotoubunMovie() {
+    const itemId = 'kusathegrass-anime-the-quintessential-quintuplets-movie';
+    const files = [
+      '[SubsPlease] Gotoubun no Hanayome Movie - 01 (1080p) [ED26AA42].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Dosanko Gal wa Namara Menkoi (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildHokkaidoGals() {
+    const itemId = 'kusathegrass-anime-hokkaido-gals-s1';
+    const files = [
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 01 (1080p) [868DFFDA].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 02 (1080p) [5E4490F2].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 03 (1080p) [E4219369].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 04 (1080p) [A2870855].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 05 (1080p) [D4F76931].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 06 (1080p) [299EA388].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 07 (1080p) [4A664C4E].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 08 (1080p) [6D09AE94].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 09 (1080p) [2DA6686A].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 10 (1080p) [499D5232].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 11 (1080p) [BA748831].mkv.mp4',
+      '[SubsPlease] Dosanko Gal wa Namara Menkoi - 12 (1080p) [8ECA6907].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Maou no Ore ga Dorei Elf wo Yome ni Shitanda ga, Dou Medereba Ii? (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildArchdemonDilemma() {
+    const itemId = 'kusathegrass-anime-an-archdemon-dilemma-s1';
+    const files = [
+      '[SubsPlease] Madome - 01 (1080p) [D6790A70].mkv.mp4',
+      '[SubsPlease] Madome - 02 (1080p) [E7465C94].mkv.mp4',
+      '[SubsPlease] Madome - 03 (1080p) [A74B516D].mkv.mp4',
+      '[SubsPlease] Madome - 04 (1080p) [79B256AE].mkv.mp4',
+      '[SubsPlease] Madome - 05 (1080p) [62908C68].mkv.mp4',
+      '[SubsPlease] Madome - 06 (1080p) [5975D959].mkv.mp4',
+      '[SubsPlease] Madome - 07 (1080p) [69836138].mkv.mp4',
+      '[SubsPlease] Madome - 08 (1080p) [8231E4B0].mkv.mp4',
+      '[SubsPlease] Madome - 09 (1080p) [34EA7FEA].mkv.mp4',
+      '[SubsPlease] Madome - 10 (1080p) [4631D051].mkv.mp4',
+      '[SubsPlease] Madome - 11 (1080p) [5963B8DA].mkv.mp4',
+      '[SubsPlease] Madome - 12 (1080p) [3BEC896D].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Rakudai Kishi no Cavalry (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildRakudaiKishi() {
+    const itemId = 'kusathegrass-anime-chivalry-of-a-failed-knight-s1';
+    const files = [
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 01 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 02 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 03 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 04 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 05 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 06 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 07 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 08 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 09 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 10 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 11 (1080p).mkv.mp4',
+      '[CRUCiBLE] Chivalry of a Failed Knight S1 - 12 (1080p).mkv.mp4',
     ];
     return files.map((file) {
       final encoded = Uri.encodeComponent(file);
