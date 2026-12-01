@@ -348,5 +348,61 @@ void main() {
       isFalse,
     );
   });
+
+  test('Violet Evergarden 21827 has 13 episodes and spin-offs/movies/other seasons stay unavailable', () {
+    expect(AnimeStreamResolver.hasCompleteEpisodes('21827', 'Violet Evergarden'), isTrue);
+    expect(AnimeStreamResolver.episodeCountForKey('violet-evergarden'), 13);
+    expect(OwnerVideoRepository.instance.getVideosForAnime(21827), isEmpty);
+    final veEp1 = AnimeStreamResolver.resolveStreamUrl(
+      animeId: '21827',
+      animeTitle: 'Violet Evergarden',
+      server: 'Server 1 (Fast HD)',
+      episodeNumber: 1,
+    );
+    expect(veEp1, contains('kusathegrass-anime-violet-evergarden-s1_202607'));
+    final veEp13 = AnimeStreamResolver.resolveStreamUrl(
+      animeId: '21827',
+      animeTitle: 'Violet Evergarden',
+      server: 'Server 1 (Fast HD)',
+      episodeNumber: 13,
+    );
+    expect(veEp13, contains('kusathegrass-anime-violet-evergarden-s1_202607'));
+
+    expect(AnimeStreamResolver.hasCompleteEpisodes('21519', 'Kimi no Na wa'), isTrue);
+    expect(OwnerVideoRepository.instance.getVideosForAnime(21519).length, 1);
+
+    // Valid added seasons stay available
+    expect(AnimeStreamResolver.hasCompleteEpisodes('182309', 'Grand Blue Season 2'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('98034', 'Saiki Kusuo no Ψ-nan 2'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('163263', 'Bungou Stray Dogs 5th Season'), isTrue);
+
+    // Movies, specials, OVAs, spin-offs, and unadded seasons must stay unavailable
+    const unavailableCases = [
+      ['199999', 'Grand Blue Season 4'],
+      ['117086', 'Grand Blues!'],
+      ['169274', 'The Eminence in Shadow: Lost Echoes'],
+      ['189999', 'Shangri-La Frontier Season 3'],
+      ['1705779', 'Shangri-La Frontier Mini Anime'],
+      ['21804', 'The Disastrous Life of Saiki K.'],
+      ['112625', 'The Disastrous Life of Saiki K.: Reawakened'],
+      ['13469', 'Hyouka: What Should Be Had'],
+      ['198888', 'Dorei Kara no Kitai to Hyouka...'],
+      ['101474', 'Violet Evergarden: Special'],
+      ['109190', 'Violet Evergarden: Eternity and the Auto Memory Doll'],
+      ['105678', 'Violet Evergarden CM'],
+      ['103047', 'Violet Evergarden: the Movie'],
+      ['104123', 'Bungo Stray Dogs 2: Walking Alone'],
+      ['120029', 'Bungo Stray Dogs WAN!'],
+      ['189123', 'Bungo Stray Dogs WAN! 2'],
+      ['98384', 'Bungo Stray Dogs: DEAD APPLE'],
+    ];
+    for (final c in unavailableCases) {
+      expect(
+        AnimeStreamResolver.hasCompleteEpisodes(c[0], c[1]),
+        isFalse,
+        reason: '${c[1]} (${c[0]}) should be unavailable',
+      );
+    }
+  });
 }
 

@@ -4008,7 +4008,7 @@ query ($id: Int) {
       hasVideoAvailable: false,
     ),
     AnimeItem(
-      id: '21827',
+      id: '21519',
       title: 'Kimi no Na wa (Your Name)',
       japaneseTitle: '君の名は。',
       rating: 9.1,
@@ -4020,7 +4020,7 @@ query ($id: Int) {
       bannerUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21519-1ayMXgNlmByb.jpg',
       episodeInfo: 'SUB · MOVIE',
       statusLabel: 'Tamat',
-      aniListId: 21827,
+      aniListId: 21519,
       hasVideoAvailable: true,
     ),
     AnimeItem(

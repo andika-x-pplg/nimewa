@@ -931,9 +931,9 @@ class OwnerVideoRepository {
 
     // 22. Steins;Gate (AniList ID 9253): Unavailable per atomicity (archive MP4s are English dubbed without hardsubs)
 
-    // 23. Kimi no Na wa (AniList ID 21827)
+    // 23. Kimi no Na wa (AniList ID 21519)
     registerEpisodes(
-      aniListId: 21827,
+      aniListId: 21519,
       seasonNumber: 1,
       count: 1,
       baseUrlPattern:

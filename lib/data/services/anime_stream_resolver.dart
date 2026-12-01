@@ -229,6 +229,7 @@ class AnimeStreamResolver {
     '9253': 'steins-gate',
     '153152': 'boku-no-kokoro',
     '166216': 'boku-no-kokoro-s2',
+    '21519': 'your-name',
     '152865': 'haikyuu-movie',
     '20954': 'silent-voice',
     '20665': 'shigatsu-wa-kimi',
@@ -807,6 +808,22 @@ class AnimeStreamResolver {
 
     final combined = '${id.toLowerCase()} ${title.toLowerCase()}';
     final season = extractSeasonNumber(id, title);
+    final isNumericId = int.tryParse(cleanId) != null;
+    final isSpinOffOrExtra = combined.contains('movie') ||
+        combined.contains('special') ||
+        combined.contains('ova') ||
+        combined.contains('ona') ||
+        combined.contains('wan!') ||
+        combined.contains('mini anime') ||
+        combined.contains('reawakened') ||
+        combined.contains('lost echoes') ||
+        combined.contains('dead apple') ||
+        combined.contains('walking alone') ||
+        combined.contains('eternity') ||
+        combined.contains('what should be had') ||
+        combined.contains('dorei kara') ||
+        combined.contains('grand blues') ||
+        combined.contains('evergarden cm');
 
     // 1. Movies (Priority matching to avoid general franchise collision)
     // Jujutsu Kaisen 0 Movie
@@ -1588,34 +1605,34 @@ class AnimeStreamResolver {
     if (combined.contains('koi wa ameagari') || combined.contains('after the rain') || id == '98385' || id == 'koi-wa-ameagari') return 'koi-wa-ameagari';
     if (combined.contains('make heroine') || combined.contains('makeine') || combined.contains('too many losing heroines') || id == '171457' || id == 'make-heroine') return 'make-heroine';
     if (combined.contains('shiunji') || id == '174802' || id == 'shiunji-ke') return 'shiunji-ke';
-    if (combined.contains('bungo stray dogs') || combined.contains('bungou stray dogs') || id == '21311' || id == '21679' || id == '103223' || id == '141249' || id == '163263' || id.startsWith('bungo-stray-dogs')) {
-      if (season == 5 || id == '163263' || id == 'bungo-stray-dogs-s5' || combined.contains('5th season') || combined.contains('season 5')) return 'bungo-stray-dogs-s5';
-      if (season == 4 || id == '141249' || id == 'bungo-stray-dogs-s4' || combined.contains('4th season') || combined.contains('season 4')) return 'bungo-stray-dogs-s4';
-      if (season == 3 || id == '103223' || id == 'bungo-stray-dogs-s3' || combined.contains('3rd season') || combined.contains('season 3')) return 'bungo-stray-dogs-s3';
-      if (season == 2 || id == '21679' || id == 'bungo-stray-dogs-s2' || combined.contains('2nd season') || combined.contains('season 2')) return 'bungo-stray-dogs-s2';
-      return 'bungo-stray-dogs-s1';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('bungo stray dogs') || combined.contains('bungou stray dogs') || id.startsWith('bungo-stray-dogs'))) {
+      if (season == 5 || id == 'bungo-stray-dogs-s5' || combined.contains('5th season') || combined.contains('season 5')) return 'bungo-stray-dogs-s5';
+      if (season == 4 || id == 'bungo-stray-dogs-s4' || combined.contains('4th season') || combined.contains('season 4')) return 'bungo-stray-dogs-s4';
+      if (season == 3 || id == 'bungo-stray-dogs-s3' || combined.contains('3rd season') || combined.contains('season 3')) return 'bungo-stray-dogs-s3';
+      if (season == 2 || id == 'bungo-stray-dogs-s2' || combined.contains('2nd season') || combined.contains('season 2')) return 'bungo-stray-dogs-s2';
+      if (season <= 1) return 'bungo-stray-dogs-s1';
     }
-    if (combined.contains('violet evergarden') || id == '21827' || id == 'violet-evergarden') return 'violet-evergarden';
-    if (combined.contains('hyouka') || id == '12189' || id == 'hyouka') return 'hyouka';
-    if (combined.contains('komi-san') || combined.contains('komi san') || combined.contains('komi can\'t communicate') || combined.contains('komyushou') || id == '133965' || id == '142984' || id.startsWith('komi-san')) {
-      if (season == 2 || id == '142984' || id == 'komi-san-s2' || combined.contains('season 2') || combined.contains('part 2') || combined.contains('desu. 2') || combined.contains('desu 2')) return 'komi-san-s2';
-      return 'komi-san-s1';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('violet evergarden') || id == 'violet-evergarden') && season <= 1) return 'violet-evergarden';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('hyouka') || id == 'hyouka') && season <= 1) return 'hyouka';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('komi-san') || combined.contains('komi san') || combined.contains('komi can\'t communicate') || combined.contains('komyushou') || id.startsWith('komi-san'))) {
+      if (season == 2 || id == 'komi-san-s2' || combined.contains('season 2') || combined.contains('part 2') || combined.contains('desu. 2') || combined.contains('desu 2')) return 'komi-san-s2';
+      if (season <= 1) return 'komi-san-s1';
     }
-    if (combined.contains('saiki kusuo') || combined.contains('saiki k.') || id == '98034' || id == 'saiki-k-s2') {
-      if (season == 2 || id == '98034' || id == 'saiki-k-s2' || combined.contains('2')) return 'saiki-k-s2';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('saiki kusuo') || combined.contains('saiki k.') || id == 'saiki-k-s2')) {
+      if (season == 2 || id == 'saiki-k-s2' || title.toLowerCase().contains(' 2')) return 'saiki-k-s2';
     }
-    if (combined.contains('shangri-la frontier') || combined.contains('shangri la frontier') || id == '151970' || id == '176508' || id.startsWith('shangri-la-frontier')) {
-      if (season == 2 || id == '176508' || id == 'shangri-la-frontier-s2' || combined.contains('2nd season') || combined.contains('season 2')) return 'shangri-la-frontier-s2';
-      return 'shangri-la-frontier-s1';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('shangri-la frontier') || combined.contains('shangri la frontier') || id.startsWith('shangri-la-frontier'))) {
+      if (season == 2 || id == 'shangri-la-frontier-s2' || combined.contains('2nd season') || combined.contains('season 2')) return 'shangri-la-frontier-s2';
+      if (season <= 1) return 'shangri-la-frontier-s1';
     }
-    if (combined.contains('grand blue') || id == '100922' || id == '182309' || id.startsWith('grand-blue')) {
-      if (season == 2 || id == '182309' || id == 'grand-blue-s2' || combined.contains('season 2') || combined.contains('2nd season')) return 'grand-blue-s2';
-      return 'grand-blue-s1';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('grand blue') || id.startsWith('grand-blue'))) {
+      if (season == 2 || id == 'grand-blue-s2' || combined.contains('season 2') || combined.contains('2nd season')) return 'grand-blue-s2';
+      if (season <= 1) return 'grand-blue-s1';
     }
-    if (combined.contains('kyoukai no kanata') || combined.contains('beyond the boundary') || id == '18153' || id == 'kyoukai-no-kanata') return 'kyoukai-no-kanata';
-    if (combined.contains('noragami') || id == '20447' || id == 'noragami') return 'noragami';
-    if (combined.contains('youjo senki') || combined.contains('tanya the evil') || id == '21613' || id == 'youjo-senki') return 'youjo-senki';
-    if (combined.contains('shokugeki no souma') || combined.contains('food wars') || id == '20923' || id == 'food-wars-s1') return 'food-wars-s1';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('kyoukai no kanata') || combined.contains('beyond the boundary') || id == 'kyoukai-no-kanata') && season <= 1) return 'kyoukai-no-kanata';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('noragami') || id == 'noragami') && !combined.contains('aragoto') && season <= 1) return 'noragami';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('youjo senki') || combined.contains('tanya the evil') || id == 'youjo-senki') && season <= 1) return 'youjo-senki';
+    if (!isNumericId && !isSpinOffOrExtra && (combined.contains('shokugeki no souma') || combined.contains('food wars') || id == 'food-wars-s1') && season <= 1) return 'food-wars-s1';
 
     // Jujutsu Kaisen
     if (combined.contains('jujutsu') ||
@@ -1946,22 +1963,21 @@ class AnimeStreamResolver {
     }
 
     // Kage no Jitsuryokusha / The Eminence in Shadow
-    if (combined.contains('kage no jitsuryoku') ||
-        combined.contains('eminence in shadow') ||
-        combined.contains('shadow master') ||
-        combined.contains('cid kage') ||
-        combined.contains('陰の実力者') ||
-        id == '130298' ||
-        id == '161964' ||
-        id.startsWith('kage-no-jitsuryokusha')) {
+    if (!isNumericId &&
+        !isSpinOffOrExtra &&
+        (combined.contains('kage no jitsuryoku') ||
+            combined.contains('eminence in shadow') ||
+            combined.contains('shadow master') ||
+            combined.contains('cid kage') ||
+            combined.contains('陰の実力者') ||
+            id.startsWith('kage-no-jitsuryokusha'))) {
       if (season == 2 ||
-          id == '161964' ||
           id == 'kage-no-jitsuryokusha-s2' ||
           combined.contains('2nd season') ||
           combined.contains('season 2')) {
         return 'kage-no-jitsuryokusha-s2';
       }
-      return 'kage-no-jitsuryokusha';
+      if (season <= 1) return 'kage-no-jitsuryokusha';
     }
 
     // Kuroko no Basket
