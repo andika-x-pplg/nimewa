@@ -192,6 +192,26 @@ class AnimeStreamResolver {
     '98385': 'koi-wa-ameagari',
     '171457': 'make-heroine',
     '174802': 'shiunji-ke',
+    '21311': 'bungo-stray-dogs-s1',
+    '21679': 'bungo-stray-dogs-s2',
+    '103223': 'bungo-stray-dogs-s3',
+    '141249': 'bungo-stray-dogs-s4',
+    '163263': 'bungo-stray-dogs-s5',
+    '21827': 'violet-evergarden',
+    '12189': 'hyouka',
+    '133965': 'komi-san-s1',
+    '142984': 'komi-san-s2',
+    '98034': 'saiki-k-s2',
+    '151970': 'shangri-la-frontier-s1',
+    '176508': 'shangri-la-frontier-s2',
+    '130298': 'kage-no-jitsuryokusha',
+    '161964': 'kage-no-jitsuryokusha-s2',
+    '100922': 'grand-blue-s1',
+    '182309': 'grand-blue-s2',
+    '18153': 'kyoukai-no-kanata',
+    '20447': 'noragami',
+    '21613': 'youjo-senki',
+    '20923': 'food-wars-s1',
     '1535': 'death-note',
     '113415': 'jujutsu-kaisen',
     '131573': 'jujutsu-kaisen-0',
@@ -209,7 +229,6 @@ class AnimeStreamResolver {
     '9253': 'steins-gate',
     '153152': 'boku-no-kokoro',
     '166216': 'boku-no-kokoro-s2',
-    '21827': 'your-name',
     '152865': 'haikyuu-movie',
     '20954': 'silent-voice',
     '20665': 'shigatsu-wa-kimi',
@@ -261,6 +280,26 @@ class AnimeStreamResolver {
     'campfire-cooking-s2',
     'tenki-no-ko',
     'otonari-s2',
+    'bungo-stray-dogs-s1',
+    'bungo-stray-dogs-s2',
+    'bungo-stray-dogs-s3',
+    'bungo-stray-dogs-s4',
+    'bungo-stray-dogs-s5',
+    'violet-evergarden',
+    'hyouka',
+    'komi-san-s1',
+    'komi-san-s2',
+    'saiki-k-s2',
+    'shangri-la-frontier-s1',
+    'shangri-la-frontier-s2',
+    'kage-no-jitsuryokusha',
+    'kage-no-jitsuryokusha-s2',
+    'grand-blue-s1',
+    'grand-blue-s2',
+    'kyoukai-no-kanata',
+    'noragami',
+    'youjo-senki',
+    'food-wars-s1',
   };
 
   /// Set of anime keys known to be incomplete or lacking authentic episode files.
@@ -1549,6 +1588,34 @@ class AnimeStreamResolver {
     if (combined.contains('koi wa ameagari') || combined.contains('after the rain') || id == '98385' || id == 'koi-wa-ameagari') return 'koi-wa-ameagari';
     if (combined.contains('make heroine') || combined.contains('makeine') || combined.contains('too many losing heroines') || id == '171457' || id == 'make-heroine') return 'make-heroine';
     if (combined.contains('shiunji') || id == '174802' || id == 'shiunji-ke') return 'shiunji-ke';
+    if (combined.contains('bungo stray dogs') || combined.contains('bungou stray dogs') || id == '21311' || id == '21679' || id == '103223' || id == '141249' || id == '163263' || id.startsWith('bungo-stray-dogs')) {
+      if (season == 5 || id == '163263' || id == 'bungo-stray-dogs-s5' || combined.contains('5th season') || combined.contains('season 5')) return 'bungo-stray-dogs-s5';
+      if (season == 4 || id == '141249' || id == 'bungo-stray-dogs-s4' || combined.contains('4th season') || combined.contains('season 4')) return 'bungo-stray-dogs-s4';
+      if (season == 3 || id == '103223' || id == 'bungo-stray-dogs-s3' || combined.contains('3rd season') || combined.contains('season 3')) return 'bungo-stray-dogs-s3';
+      if (season == 2 || id == '21679' || id == 'bungo-stray-dogs-s2' || combined.contains('2nd season') || combined.contains('season 2')) return 'bungo-stray-dogs-s2';
+      return 'bungo-stray-dogs-s1';
+    }
+    if (combined.contains('violet evergarden') || id == '21827' || id == 'violet-evergarden') return 'violet-evergarden';
+    if (combined.contains('hyouka') || id == '12189' || id == 'hyouka') return 'hyouka';
+    if (combined.contains('komi-san') || combined.contains('komi san') || combined.contains('komi can\'t communicate') || combined.contains('komyushou') || id == '133965' || id == '142984' || id.startsWith('komi-san')) {
+      if (season == 2 || id == '142984' || id == 'komi-san-s2' || combined.contains('season 2') || combined.contains('part 2') || combined.contains('desu. 2') || combined.contains('desu 2')) return 'komi-san-s2';
+      return 'komi-san-s1';
+    }
+    if (combined.contains('saiki kusuo') || combined.contains('saiki k.') || id == '98034' || id == 'saiki-k-s2') {
+      if (season == 2 || id == '98034' || id == 'saiki-k-s2' || combined.contains('2')) return 'saiki-k-s2';
+    }
+    if (combined.contains('shangri-la frontier') || combined.contains('shangri la frontier') || id == '151970' || id == '176508' || id.startsWith('shangri-la-frontier')) {
+      if (season == 2 || id == '176508' || id == 'shangri-la-frontier-s2' || combined.contains('2nd season') || combined.contains('season 2')) return 'shangri-la-frontier-s2';
+      return 'shangri-la-frontier-s1';
+    }
+    if (combined.contains('grand blue') || id == '100922' || id == '182309' || id.startsWith('grand-blue')) {
+      if (season == 2 || id == '182309' || id == 'grand-blue-s2' || combined.contains('season 2') || combined.contains('2nd season')) return 'grand-blue-s2';
+      return 'grand-blue-s1';
+    }
+    if (combined.contains('kyoukai no kanata') || combined.contains('beyond the boundary') || id == '18153' || id == 'kyoukai-no-kanata') return 'kyoukai-no-kanata';
+    if (combined.contains('noragami') || id == '20447' || id == 'noragami') return 'noragami';
+    if (combined.contains('youjo senki') || combined.contains('tanya the evil') || id == '21613' || id == 'youjo-senki') return 'youjo-senki';
+    if (combined.contains('shokugeki no souma') || combined.contains('food wars') || id == '20923' || id == 'food-wars-s1') return 'food-wars-s1';
 
     // Jujutsu Kaisen
     if (combined.contains('jujutsu') ||
@@ -1878,12 +1945,22 @@ class AnimeStreamResolver {
       return 'tate-no-yuusha';
     }
 
-    // Kage no Jitsuryokusha
+    // Kage no Jitsuryokusha / The Eminence in Shadow
     if (combined.contains('kage no jitsuryoku') ||
+        combined.contains('eminence in shadow') ||
         combined.contains('shadow master') ||
         combined.contains('cid kage') ||
         combined.contains('陰の実力者') ||
-        id == 'kage-no-jitsuryokusha') {
+        id == '130298' ||
+        id == '161964' ||
+        id.startsWith('kage-no-jitsuryokusha')) {
+      if (season == 2 ||
+          id == '161964' ||
+          id == 'kage-no-jitsuryokusha-s2' ||
+          combined.contains('2nd season') ||
+          combined.contains('season 2')) {
+        return 'kage-no-jitsuryokusha-s2';
+      }
       return 'kage-no-jitsuryokusha';
     }
 
@@ -2610,6 +2687,26 @@ class AnimeStreamResolver {
     'campfire-cooking-s2': _buildCampfireCookingS2(),
     'tenki-no-ko': _buildTenkiNoKo(),
     'otonari-s2': _buildOtonariS2(),
+    'bungo-stray-dogs-s1': _buildBungoStrayDogsS1(),
+    'bungo-stray-dogs-s2': _buildBungoStrayDogsS2(),
+    'bungo-stray-dogs-s3': _buildBungoStrayDogsS3(),
+    'bungo-stray-dogs-s4': _buildBungoStrayDogsS4(),
+    'bungo-stray-dogs-s5': _buildBungoStrayDogsS5(),
+    'violet-evergarden': _buildVioletEvergarden(),
+    'hyouka': _buildHyouka(),
+    'komi-san-s1': _buildKomiSanS1(),
+    'komi-san-s2': _buildKomiSanS2(),
+    'saiki-k-s2': _buildSaikiKS2(),
+    'shangri-la-frontier-s1': _buildShangriLaFrontierS1(),
+    'shangri-la-frontier-s2': _buildShangriLaFrontierS2(),
+    'kage-no-jitsuryokusha': _buildEminenceInShadowS1(),
+    'kage-no-jitsuryokusha-s2': _buildEminenceInShadowS2(),
+    'grand-blue-s1': _buildGrandBlueS1(),
+    'grand-blue-s2': _buildGrandBlueS2(),
+    'kyoukai-no-kanata': _buildKyoukaiNoKanata(),
+    'noragami': _buildNoragami(),
+    'youjo-senki': _buildYoujoSenki(),
+    'food-wars-s1': _buildFoodWarsS1(),
   };
 
   /// Returns an authentic episode title for the given anime and episode number
@@ -3190,6 +3287,355 @@ class AnimeStreamResolver {
       'First Part-Time Job',
       'The Angel\'s Big Day Arrives',
     ],
+    'bungo-stray-dogs-s1': [
+      'Fortune Is Unpredictable and Mutable',
+      'A Certain Bomb',
+      'Yokohama Gangster Paradise',
+      'The Tragedy of the Fatalist',
+      'Murder on D Street',
+      'The Azure Messenger',
+      'Love for the Disease Called Ideals',
+      'Teaching Them To Kill; Then To Die',
+      'The Beauty Is Quiet Like a Stone Statue',
+      'Rashoumon and the Tiger',
+      'First, an Unsuitable Profession for Her. Second, an Ecstatic Detective Agency.',
+      'Borne Back Ceaselessly into the Past',
+    ],
+    'bungo-stray-dogs-s2': [
+      'The Dark Age',
+      'Nowhere to Return',
+      'A Room Where We Can Someday See the Ocean',
+      'Bungo Stray Dogs',
+      'Three Companies Conflict',
+      'The Strategy of Conflict',
+      'Will of Tycoon',
+      'Though the Head May Err',
+      'Double Black',
+      'Poe and Rampo / Moby Dick, Swimming in the Sky',
+      'Rashomon, the Tiger and the Last Emperor',
+      'If I May Shed Away My Burden Now',
+    ],
+    'bungo-stray-dogs-s3': [
+      'Dazai, Chuuya, Fifteen Years Old',
+      'God of Fire',
+      'Only a Diamond Can Polish a Diamond',
+      'My Ill Deeds Are the Work of God',
+      'Slap the Stick & Addict',
+      'Herurisu / Portrait of a Father',
+      'Fitzgerald Rising',
+      'The Masked Assassin',
+      'Cannibalism (Part 1)',
+      'Cannibalism (Part 2)',
+      'Cannibalism (Part 3)',
+      'ECHO',
+    ],
+    'bungo-stray-dogs-s4': [
+      'The Lone Swordsman and the Famous Detective',
+      'Dusk is a Dream, Night is Present',
+      'The Secret Founding of the Detective Agency',
+      'A Perfect Murder and Murderer (Part 1)',
+      'A Perfect Murder and Murderer (Part 2)',
+      'Tragic Sunday',
+      'Dogs Hunt Dogs',
+      'You, A Child of Sin; I, A Child of Sin',
+      'A Dream of Butterflies',
+      'In Lament of My Wingless Body',
+      'Jailbreak',
+      'Bungo Hound Dogs',
+      'Skyfall',
+    ],
+    'bungo-stray-dogs-s5': [
+      'The Strongest Man',
+      'The Answer to Everything',
+      'Hero vs. Criminal',
+      'Hero War, Gang War',
+      'At the Port in the Sky (Part 1)',
+      'At the Port in the Sky (Part 2)',
+      'At the Port in the Sky (Part 3)',
+      'Land of Inhuman Demons (Part 1)',
+      'Land of Inhuman Demons (Part 2)',
+      'Land of Inhuman Demons (Part 3)',
+      'Twilight Goodbye',
+    ],
+    'violet-evergarden': [
+      '"I Love You" and Auto Memory Dolls',
+      'Never Coming Back',
+      'May You Be an Exemplary Auto Memory Doll',
+      'You Won\'t Be a Tool, But a Person Worthy of That Name',
+      'You Write Letters That Bring People Together?',
+      'Somewhere, Under a Starry Sky',
+      'Full Bloom',
+      'Violet Evergarden: Past',
+      'Violet Evergarden',
+      'A Loved One Will Always Watch Over You',
+      'I Don\'t Want Anyone Else to Die',
+      'Peace Treaty',
+      'Auto Memory Doll and "I Love You"',
+    ],
+    'hyouka': [
+      'The Return of the Time-Honored Classic Lit Club',
+      'The Prestigious Classic Lit Club\'s Activities',
+      'The Circumstances of the Classic Lit Club\'s Scion',
+      'The Classic Lit Club\'s Glorious Days of Yore',
+      'The Truth About the Historic Classic Lit Club',
+      'Committing a Cardinal Sin',
+      'Upon Seeing the True Nature',
+      'Let\'s Go To the Screening!',
+      'The Case of the Furuoka Deserted Village Murder',
+      'Blind Spot to All',
+      'Credit Roll of Fools',
+      'Those Things Piled Up Endlessly',
+      'A Corpse By Evening',
+      'Wild Fire',
+      'The Jumonji Affair',
+      'The Final Target',
+      'The Kudryavka Sequence',
+      'Is the Mountain Range Clear?',
+      'Does Anyone Have Any Idea?',
+      'Mishap-py New Year',
+      'The Case of the Homemade Chocolates',
+      'The Doll That Took the Long Way Around',
+    ],
+    'komi-san-s1': [
+      'It\'s just, I wish I could speak.',
+      'It\'s just a childhood friend.',
+      'It\'s just stage fright.',
+      'It\'s just a physical examination.',
+      'It\'s just a fit of physical fitness.',
+      'It\'s just the physical fitness test, and...',
+      'It\'s just a pool.',
+      'It\'s just Obon.',
+      'It\'s just a-changing clothes.',
+      'It\'s just the sports festival.',
+      'It\'s just a feeling.',
+      'It\'s just the culture festival.',
+    ],
+    'komi-san-s2': [
+      'It\'s just the arrival of winter.',
+      'It\'s just a typhoon.',
+      'It\'s just a feeling.',
+      'It\'s just a merry Christmas.',
+      'It\'s just a snowman.',
+      'It\'s just everyone\'s New Year\'s.',
+      'It\'s just a misunderstanding.',
+      'It\'s just the school field trip.',
+      'It\'s just day 2 of the field trip.',
+      'It\'s just Valentine\'s Day.',
+      'It\'s just ripped tights.',
+      'It\'s just White Day.',
+    ],
+    'saiki-k-s2': [
+      'Restarting! Everyday Life, "As Usual"',
+      'Firsthand Science Fiction',
+      'Midwinter Disaster',
+      'The Disastrous Life of Imu Rifuta',
+      'Rematch! Rifuta vs Teruhashi',
+      'The Saiko Conglomerate\'s Luxurious Cruise',
+      'The Shipwreck of Saiki K. (Part 2)',
+      'A Totally Bad News Transfer Student Appears!',
+      'Psychics Should Exercise Extreme Caution',
+      'Preventing a Scam!',
+      'An Ugly Bolt Out of the Blue',
+      'A Strong Declaration of Friendship',
+      'Chisato Mera\'s Reunion',
+      'If You\'re Looking For a Boyfriend...',
+      'The Saiko Family\'s Greatest Trial',
+      'The Loss of Telepathy (Part 2)',
+      'Turn Back Time! The Teleportation Secret',
+      'Goodbye to My Powers?!',
+      'Touma Akechi, The Transfer Student Who Never Shuts Up',
+      'The Unseen Hand That Intervenes',
+      'The Interrogation Continues',
+      'Facing an Unusual Past (Part 4)',
+      'Facing an Unusual Past (Part 9)',
+      'Trial of the Perfect Beautiful Girl',
+    ],
+    'shangri-la-frontier-s1': [
+      'What Do You Play Games For?',
+      'A Peculiar One',
+      'Black Wolf Nightslayer',
+      'A Trash Game Realignment of Elevated Tastes',
+      'Lo, Thou Art Assailed on All Sides',
+      'The Writing Tool Knight-Queen',
+      'Remnant of the Divinity: The Aberrant Loser',
+      'The 300-Limit Pandemonium',
+      'A Dazzling Sea of Trees',
+      'Let\'s Go Tomb Raiding!!',
+      'The Glimmer of Truth',
+      'Regrets Always Lie in the Past',
+      'Only Resentments About the End of Life Remain',
+      'Squish',
+      'Putting Feelings Into a Moment (1)',
+      'Putting Feelings Into a Moment (2)',
+      'Putting Feelings Into a Moment (3)',
+      'Putting Feelings Into a Moment (4)',
+      'The World Progresses, the Heroes Are Revealed',
+      'Current Situations and Next Steps',
+      'A World Seen Through a Rabbit\'s Eyes',
+      'Overcoming the Flow of Time',
+      'Beyond the Frozen Mountains',
+      'Rare Items, Worth More Than Life Itself',
+      'Those Who Illuminate The World\'s Darkness',
+    ],
+    'shangri-la-frontier-s2': [
+      'Half-Naked Birdman and the Gang in Golem Paradise',
+      'The Uncompromising Gatekeeper',
+      'Accelerating Meetings, Surging Desire, and the Start of Various Threads',
+      'When Humanity Dreams of the Impossible and Takes to the Skies',
+      'The Impetus of Hunger; the Persistence of Thirst',
+      'After the Fierce Battle, Despair',
+      'The Wings in a Draw',
+      'The Lion Catches a Rabbit With Its Full Strength',
+      'Run, Fueled by Impatience',
+      'Track It Like a Bloodhound',
+      'Embrace the Lamplight of Ambition, Part 1',
+      'Embrace the Lamplight of Ambition, Part 2',
+      'Embrace the Lamplight of Ambition, Part 3',
+      'Embrace the Lamplight of Ambition, Part 4',
+      'Embrace the Lamplight of Ambition, Part 5',
+      'What Do You Play Games For? Their Answers',
+      'A Straight Flush Mixed With Jokers',
+      'The Crimson Whale Meets the Monster Fish',
+      'Revive, Broken City, Your Peace At an End',
+      'Time to Fillet a Dragon Fish',
+      'Venturing Wolves Then From the Seas to the Skyscrapers',
+      'The Light Blazes Brightly, But for Just an Instant',
+      'Malice at 100 Meters Per Second',
+      'Great King of the Deep, I Humbly Seek to Crush You',
+      'The Anonymous (Asinine) A-Team and a Crisis',
+    ],
+    'kage-no-jitsuryokusha': [
+      'The Hated Classmate',
+      'Shadow Garden is Born',
+      'Fencer Ordinaire',
+      'Sadism\'s Rewards',
+      'I Am...',
+      'Pretenders',
+      'A Fencing Tournament of Intrigue & Bloodshed',
+      'Dark Knight Academy under Attack',
+      'The End of a Lie',
+      'The Sacred Land, City of Deception',
+      'The Goddess\'s Trial',
+      'The Truth within the Memories',
+      'A Bloody Showdown as an Offering to Annihilation',
+      'Your Lie, Your Wish',
+      'The Strongest Weakest Man',
+      'Unseen Intentions',
+      'Moonlight that Pierces the Darkness',
+      'Betting on a Moment',
+      'Dancing Puppet',
+      'Advent of the Demon',
+    ],
+    'kage-no-jitsuryokusha-s2': [
+      'The Lawless City',
+      'The Haven',
+      'The Hour of Awakening',
+      'Mask of Falsehood',
+      'He Who Pulls the Strings',
+      'John Smith',
+      'Something Precious',
+      'The Dragon\'s Tears',
+      'The Key',
+      'Caged Bird',
+      'Determination',
+      'HIGHEST',
+    ],
+    'grand-blue-s1': [
+      'Deep Blue',
+      'Underwater',
+      'A New World',
+      'Boycon',
+      'Too Late!',
+      'First Buddy',
+      'Doubles',
+      'A Man\'s Cocktail',
+      'King\'s Game',
+      'Okinawa Landing',
+      'It\'s a Misunderstanding',
+      'Otori',
+    ],
+    'grand-blue-s2': [
+      'Sister',
+      'Brother',
+      'Image Game',
+      'Ticket Scramble',
+      'First Time at a Women\'s University',
+      'Back to the All-Girls College',
+      'The Charpy Impact Exam',
+      'Coworkers',
+      'Are You In Love?',
+      'Movie Date',
+      'Let\'s Go to an Uninhabited Island!',
+      'Now We\'re Even',
+    ],
+    'kyoukai-no-kanata': [
+      'Carmine',
+      'Ultramarine',
+      'Moonlight Purple',
+      'Bitter Orange',
+      'Chartreuse Light',
+      'Shocking Pink',
+      'Color of Clouds',
+      'Calming Gold',
+      'Silver Bamboo',
+      'White World',
+      'Black World',
+      'Gray World',
+    ],
+    'noragami': [
+      'A Housecat, a Stray God, and a Tail',
+      'Snow-like',
+      'Bidden Calamity',
+      'Where Happiness Lies',
+      'Borderline',
+      'Scary Person',
+      'Uncertainty and Destiny',
+      'Over the Line',
+      'Name',
+      'Regarded with Hate',
+      'Abandoned God',
+      'A Scrap of Memory',
+    ],
+    'youjo-senki': [
+      'The Devil of the Rhine',
+      'Prologue',
+      'Deus Vult',
+      'Campus Life',
+      'My First Battalion',
+      'Beginning of Madness',
+      'The Battle of the Fjord',
+      'Trial by Fire',
+      'Preparations for Advance',
+      'The Path to Victory',
+      'Resistance',
+      'How to Use a Victory',
+    ],
+    'food-wars-s1': [
+      'An Endless Wasteland',
+      'God Tongue',
+      'That Chef Never Smiles',
+      'The Madonna of the Polar Star',
+      'The Ice Queen and the Spring Storm',
+      'The Meat Invader',
+      'A Quiet Don, An Eloquent Don',
+      'The Concerto of Inspiration and Imagination',
+      'The Breading to Adorn the Mountain',
+      'The Supreme Recette',
+      'The Magician from the East',
+      'The Memory of a Dish',
+      'The Eggs Before Dawn',
+      'Metamorphose',
+      'The Man Who Was Called an "Asura"',
+      'The Cook Who Has Traveled Thousands of Miles',
+      'Sensual Fried Chicken',
+      'The Fried Chicken of Youth',
+      'A Selection of Logged Halls',
+      'Dragon Etudes',
+      'The Unknown Known',
+      'The Little Queen',
+      'The Individualistic Association',
+      'The Banquet of Warriors',
+    ],
   };
 
   // --- Seirei Gensouki Season 1 (12 Episodes, Japanese Audio + English Sub 1080p) ---
@@ -3500,6 +3946,657 @@ class AnimeStreamResolver {
       );
     }).toList();
   }
+
+  // --- Bungou Stray Dogs (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildBungoStrayDogsS1() {
+    const itemId = 'kusathegrass-anime-bungo-stray-dogs-s1';
+    const files = [
+      '[AH2] Bungo Stray Dogs S1 - 01 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 02 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 03 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 04 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 05 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 06 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 07 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 08 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 09 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 10 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 11 (1080p).mkv.mp4',
+      '[AH2] Bungo Stray Dogs S1 - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Bungou Stray Dogs 2nd Season (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildBungoStrayDogsS2() {
+    const itemId = 'kusathegrass-anime-bungo-stray-dogs-s2';
+    const files = [
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 01 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 02 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 03 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 04 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 05 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 06 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 07 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 08 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 09 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 10 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 11 (1080p).mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 2nd Season - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Bungou Stray Dogs 3rd Season (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildBungoStrayDogsS3() {
+    const itemId = 'kusathegrass-anime-bungo-stray-dogs-s3';
+    const files = [
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 01 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 02 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 03 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 04 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 05 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 06 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 07 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 08 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 09 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 10 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 11 [1080p][Multiple Subtitle].mkv.mp4',
+      '[Erai-raws] Bungou Stray Dogs 3rd Season - 12 [1080p][Multiple Subtitle].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Bungou Stray Dogs 4th Season (13 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildBungoStrayDogsS4() {
+    const itemId = 'kusathegrass-anime-bungo-stray-dogs-s4';
+    const files = [
+      '[AH2] Bungou Stray Dogs S4 - 01 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 02 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 03 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 04 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 05 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 06 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 07 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 08 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 09 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 10 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 11 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 12 (1080p).mkv.mp4',
+      '[AH2] Bungou Stray Dogs S4 - 13 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Bungou Stray Dogs 5th Season (11 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildBungoStrayDogsS5() {
+    const itemId = 'kusathegrass-anime-bungo-stray-dogs-s5';
+    const files = [
+      '[SubsPlease] Bungou Stray Dogs - 51 (1080p) [0F36D6D2].mkv.mp4',
+      '[SubsPlease] Bungou Stray Dogs - 52 (1080p) [3FF951C9].mkv.mp4',
+      '[SubsPlease] Bungou Stray Dogs - 53 (1080p) [C0892A35].mkv.mp4',
+      '[SubsPlease] Bungou Stray Dogs - 54 (1080p) [C0E0BCEB].mkv.mp4',
+      '[SubsPlease] Bungou Stray Dogs - 55 (1080p) [F73FE535].mkv.mp4',
+      '[SubsPlease] Bungou Stray Dogs - 56 (1080p) [7331FDFD].mkv.mp4',
+      '[SubsPlease] Bungou Stray Dogs - 57 (1080p) [F2810040].mkv.mp4',
+      '[SubsPlease] Bungou Stray Dogs - 58 (1080p) [9841918F].mkv.mp4',
+      '[SubsPlease] Bungou Stray Dogs - 59 (1080p) [5DD04AFD].mkv.mp4',
+      '[SubsPlease] Bungou Stray Dogs - 60 (1080p) [B152455E].mkv.mp4',
+      '[SubsPlease] Bungou Stray Dogs - 61 (1080p) [F609B947].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Violet Evergarden (13 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildVioletEvergarden() {
+    const itemId = 'kusathegrass-anime-violet-evergarden-s1_202607';
+    const files = [
+      '[SCY] Violet Evergarden - 01 (BD 1080p Hi10 FLAC) [BF6483AF].mkv.mp4',
+      '[SCY] Violet Evergarden - 02 (BD 1080p Hi10 FLAC) [2464820F].mkv.mp4',
+      '[SCY] Violet Evergarden - 03 (BD 1080p Hi10 FLAC) [486BFF12].mkv.mp4',
+      '[SCY] Violet Evergarden - 04 (BD 1080p Hi10 FLAC) [7BF5B9B5].mkv.mp4',
+      '[SCY] Violet Evergarden - 05 (BD 1080p Hi10 FLAC) [61386B3C].mkv.mkv.mp4',
+      '[SCY] Violet Evergarden - 06 (BD 1080p Hi10 FLAC) [16ED50B2].mkv.mkv.mp4',
+      '[SCY] Violet Evergarden - 07 (BD 1080p Hi10 FLAC) [F1115F0F].mkv.mkv.mp4',
+      '[SCY] Violet Evergarden - 08 (BD 1080p Hi10 FLAC) [5DE49A4E].mkv.mkv.mp4',
+      '[SCY] Violet Evergarden - 09 (BD 1080p Hi10 FLAC) [F78A51FC].mkv.mkv.mp4',
+      '[SCY] Violet Evergarden - 10 (BD 1080p Hi10 FLAC) [6A499A16].mkv.mkv.mp4',
+      '[SCY] Violet Evergarden - 11 (BD 1080p Hi10 FLAC) [16D06D3B].mkv.mkv.mp4',
+      '[SCY] Violet Evergarden - 12 (BD 1080p Hi10 FLAC) [BB1087AD].mkv.mkv.mp4',
+      '[SCY] Violet Evergarden - 13 (BD 1080p Hi10 FLAC) [6F7FF4E2].mkv.mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Hyouka (22 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildHyouka() {
+    const itemId = 'kusathegrass-anime-hyouka-s1';
+    const files = [
+      '[MTBB] Hyouka - 01 (BD 1080p) [3718BABC].mkv.mp4',
+      '[MTBB] Hyouka - 02 (BD 1080p) [42B334F4].mkv.mp4',
+      '[MTBB] Hyouka - 03 (BD 1080p) [1D5C89CA].mkv.mp4',
+      '[MTBB] Hyouka - 04 (BD 1080p) [0D6F689F].mkv.mp4',
+      '[MTBB] Hyouka - 05 (BD 1080p) [49929D79].mkv.mp4',
+      '[MTBB] Hyouka - 06 (BD 1080p) [15DE02BC].mkv.mp4',
+      '[MTBB] Hyouka - 07 (BD 1080p) [5D12F17E].mkv.mp4',
+      '[MTBB] Hyouka - 08 (BD 1080p) [A1A985B0].mkv.mp4',
+      '[MTBB] Hyouka - 09 (BD 1080p) [71F8E114].mkv.mp4',
+      '[MTBB] Hyouka - 10 (BD 1080p) [25C3C509].mkv.mp4',
+      '[MTBB] Hyouka - 11 (BD 1080p) [0483B9EA].mkv.mp4',
+      '[MTBB] Hyouka - 12 (BD 1080p) [5214D3C5].mkv.mp4',
+      '[MTBB] Hyouka - 13 (BD 1080p) [6C079751].mkv.mp4',
+      '[MTBB] Hyouka - 14 (BD 1080p) [3093C990].mkv.mp4',
+      '[MTBB] Hyouka - 15 (BD 1080p) [6468F1ED].mkv.mp4',
+      '[MTBB] Hyouka - 16 (BD 1080p) [E413118F].mkv.mp4',
+      '[MTBB] Hyouka - 17 (BD 1080p) [3D809ACD].mkv.mp4',
+      '[MTBB] Hyouka - 18 (BD 1080p) [5BB6A86C].mkv.mp4',
+      '[MTBB] Hyouka - 19 (BD 1080p) [6CDF797C].mkv.mp4',
+      '[MTBB] Hyouka - 20 (BD 1080p) [445EBBF2].mkv.mp4',
+      '[MTBB] Hyouka - 21 (BD 1080p) [22964C5E].mkv.mp4',
+      '[MTBB] Hyouka - 22 (BD 1080p) [B83D1A1F].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Komi-san wa, Komyushou desu. (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildKomiSanS1() {
+    const itemId = 'kusathegrass-anime-komi-cant-communicate-s1';
+    const files = [
+      '[AH2] Komi-san wa Comyushou desu - 01 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 02 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 03 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 04 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 05 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 06 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 07 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 08 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 09 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 10 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 11 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Komi-san wa, Komyushou desu. 2 (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildKomiSanS2() {
+    const itemId = 'kusathegrass-anime-komi-cant-communicate-s2';
+    const files = [
+      '[AH2] Komi-san wa Comyushou desu S2 - 01 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 02 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 03 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 04 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 05 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 06 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 07 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 08 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 09 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 10 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 11 (1080p).mkv.mp4',
+      '[AH2] Komi-san wa Comyushou desu S2 - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Saiki Kusuo no Ψ-nan 2 (24 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildSaikiKS2() {
+    const itemId = 'kusathegrass-anime-the-disastrous-life-of-saiki-k-s2';
+    const files = [
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 01 [BD 1080p qAAC][17F3C807].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 02 [BD 1080p qAAC][62D350F4].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 03 [BD 1080p qAAC][542D1379].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 04 [BD 1080p qAAC][DF8849F4].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 05 [BD 1080p qAAC][A670E98A].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 06 [BD 1080p qAAC][DBB23F33].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 07 [BD 1080p qAAC][A3F1B7EA].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 08 [BD 1080p qAAC][AA926449].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 09 [BD 1080p qAAC][EA82A938].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 10 [BD 1080p qAAC][A200E6BF].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 11 [BD 1080p qAAC][5FF30A7C].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 12 [BD 1080p qAAC][3700DD5F].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 13 [BD 1080p qAAC][2C7A7A2B].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 14 [BD 1080p qAAC][E284C22C].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 15 [BD 1080p qAAC][4BE53DC7].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 16 [BD 1080p qAAC][A3E81556].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 17 [BD 1080p qAAC][26F4A011].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 18 [BD 1080p qAAC][56BB2F1F].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 19 [BD 1080p qAAC][2481D84D].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 20 [BD 1080p qAAC][95D4BA0A].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 21 [BD 1080p qAAC][760A4038].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 22 [BD 1080p qAAC][ACC09C34].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 23 [BD 1080p qAAC][76ECCD38].mkv.mp4',
+      '[Davinci] Saiki Kusuo no Psi-nan 2 - 24 [BD 1080p qAAC][893BC9AB].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Shangri-La Frontier (25 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildShangriLaFrontierS1() {
+    const itemId = 'kusathegrass-anime-shangri-la-s1';
+    const files = [
+      '[SubsPlease] Shangri-La Frontier S1 - 01 (1080p) [8601ACEB].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 02 (1080p) [A53D228B].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 03 (1080p) [C0438FAE].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 04 (1080p) [456B8EA3].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 05 (1080p) [A3096532].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 06 (1080p) [919FD8C6].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 07 (1080p) [FC412C51].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 08 (1080p) [424177E2].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 09 (1080p) [678A3CA5].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 10 (1080p) [F1C769C6].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 11 (1080p) [3B2D411B].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 12 (1080p) [DD3A8A5A].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 13 (1080p) [26B75840].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 14 (1080p) [24162B65].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 15 (1080p) [B0CB73A6].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 16 (1080p) [6E78BA6E].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 17 (1080p) [00C0A115].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 18 (1080p) [684A8C9D].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 19 (1080p) [7F0307E9].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 20 (1080p) [AF8AE360].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 21 (1080p) [4EA64D0E].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 22 (1080p) [841BED2C].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 23 (1080p) [ECD81383].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 24 (1080p) [F1A63BC3].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier S1 - 25 (1080p) [342DBE67].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Shangri-La Frontier 2nd Season (25 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildShangriLaFrontierS2() {
+    const itemId = 'kusathegrass-anime-shangri-la-s2';
+    const files = [
+      '[SubsPlease] Shangri-La Frontier - 26 (1080p) [A8163FFD].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 27 (1080p) [F6E6E90F].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 28 (1080p) [99C8CEE6].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 29 (1080p) [C83CAD1D].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 30 (1080p) [E204C5D1].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 31 (1080p) [CF5C2790].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 32 (1080p) [F6E01386].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 33 (1080p) [71E957F0].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 34 (1080p) [BCFB832A].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 35 (1080p) [9750F610].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 36 (1080p) [A29D4869].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 37 (1080p) [E9D832D7].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 38 (1080p) [9078D4C1].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 39 (1080p) [6C18078F].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 40 (1080p) [59400145].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 41 (1080p) [8DD0D329].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 42 (1080p) [909687C1].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 43 (1080p) [41BA3805].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 44 (1080p) [D65A97C8].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 45 (1080p) [9ED09BA5].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 46 (1080p) [9067CEB2].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 47 (1080p) [C9B2AF58].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 48 (1080p) [B7F266E5].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 49 (1080p) [02F813CE].mkv.mp4',
+      '[SubsPlease] Shangri-La Frontier - 50 (1080p) [3410AE93].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Kage no Jitsuryokusha ni Naritakute! (20 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildEminenceInShadowS1() {
+    const itemId = 'kusathegrass-anime-eminence-in-shadow-s1';
+    const files = [
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 01 (1080p) [8819B368].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 02 (1080p) [DF6CA137].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 03 (1080p) [F9B903AD].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 04 (1080p) [3CF581B7].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 05 (1080p) [0FF4B53A].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 06 (1080p) [9E88E130].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 07 (1080p) [FF351E01].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 08 (1080p) [62FA1293].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 09 (1080p) [14C9B83B].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 10 (1080p) [B1D5EAF6].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 11 (1080p) [5D359B3B].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 12 (1080p) [085A31CB].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 13 (1080p) [96BCE78A].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 14 (1080p) [EB7F1F5E].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 15 (1080p) [702D5CC9].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 16 (1080p) [D06C0226].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 17 (1080p) [EE37B7A9].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 18 (1080p) [61C032B4].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 19 (1080p) [B6A57801].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S1 - 20 (1080p) [AA39193D].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Kage no Jitsuryokusha ni Naritakute! 2nd season (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildEminenceInShadowS2() {
+    const itemId = 'kusathegrass-anime-eminence-in-shadow-s2';
+    const files = [
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 01 (1080p) [A54D79F2].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 02 (1080p) [B11EAA51].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 03 (1080p) [35E9387D].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 04 (1080p) [DE5C1FAB].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 05 (1080p) [A29B06F0].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 06 (1080p) [986249AA].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 07 (1080p) [649381F7].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 08 (1080p) [9B7E7DA7].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 09 (1080p) [570292AD].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 10 (1080p) [761085EA].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 11 (1080p) [BC5CD5C6].mkv.mp4',
+      '[SubsPlease] Kage no Jitsuryokusha ni Naritakute! S2 - 12 (1080p) [9834A5A6].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Grand Blue (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildGrandBlueS1() {
+    const itemId = 'kusathegrass-anime-grand-blue-s1';
+    const files = [
+      '[YURASUKA] Grand Blue S1 - 01 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 02 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 03 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 04 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 05 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 06 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 07 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 08 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 09 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 10 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 11 (1080p).mkv.mp4',
+      '[YURASUKA] Grand Blue S1 - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Grand Blue Season 2 (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildGrandBlueS2() {
+    const itemId = 'kusathegrass-anime-grand-blue-s2';
+    const files = [
+      '[SubsPlease] Grand Blue S2 - 01 (1080p) [77A4D9B8].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 02 (1080p) [380D2ABA].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 03 (1080p) [D5C90081].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 04 (1080p) [E819ED6B].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 05 (1080p) [72F0211E].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 06 (1080p) [71694CAD].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 07 (1080p) [10708553].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 08 (1080p) [8275BC20].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 09 (1080p) [ABCE4B89].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 10 (1080p) [F99A1B39].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 11 (1080p) [4E0D256B].mkv.mp4',
+      '[SubsPlease] Grand Blue S2 - 12 (1080p) [D95E8906].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Kyoukai no Kanata (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildKyoukaiNoKanata() {
+    const itemId = 'kusathegrass-anime-kyoukai-no-kanata-s1';
+    const files = [
+      '[MTBB] Kyoukai no Kanata - 01 [1C23619E].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 02 [A3BC829A].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 03 [F1616D1D].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 04 [3D9F1E66].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 05 [E72091FA].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 06 [F8A7A5E0].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 07 [F76E6162].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 08 [2CBA5942].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 09 [31F0D1BE].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 10 [8D039BD9].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 11 [36A23413].mkv.mp4',
+      '[MTBB] Kyoukai no Kanata - 12 [DD73A5E5].mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Noragami (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildNoragami() {
+    const itemId = 'kusathegrass-anime-noragami-s1';
+    const files = [
+      '[AH] Noragami - 01 (1080p).mkv.mp4',
+      '[AH] Noragami - 02 (1080p).mkv.mp4',
+      '[AH] Noragami - 03 (1080p).mkv.mp4',
+      '[AH] Noragami - 04 (1080p).mkv.mp4',
+      '[AH] Noragami - 05 (1080p).mkv.mp4',
+      '[AH] Noragami - 06 (1080p).mkv.mp4',
+      '[AH] Noragami - 07 (1080p).mkv.mp4',
+      '[AH] Noragami - 08 (1080p).mkv.mp4',
+      '[AH] Noragami - 09 (1080p).mkv.mp4',
+      '[AH] Noragami - 10 (1080p).mkv.mp4',
+      '[AH] Noragami - 11 (1080p).mkv.mp4',
+      '[AH] Noragami - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Youjo Senki (12 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildYoujoSenki() {
+    const itemId = 'kusathegrass-anime-youjo-senki-s1';
+    const files = [
+      '[AH2] Youjo Senki - 01 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 02 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 03 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 04 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 05 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 06 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 07 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 08 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 09 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 10 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 11 (1080p).mkv.mp4',
+      '[AH2] Youjo Senki - 12 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+  // --- Shokugeki no Souma (24 Episodes, Japanese Audio + English Sub 1080p) ---
+  static List<_AnimeStreamEntry> _buildFoodWarsS1() {
+    const itemId = 'kusathegrass-anime-food-wars-s1';
+    const files = [
+      '[AH] Food Wars - 01 (1080p).mkv.mp4',
+      '[AH] Food Wars - 02 (1080p).mkv.mp4',
+      '[AH] Food Wars - 03 (1080p).mkv.mp4',
+      '[AH] Food Wars - 04 (1080p).mkv.mp4',
+      '[AH] Food Wars - 05 (1080p).mkv.mp4',
+      '[AH] Food Wars - 06 (1080p).mkv.mp4',
+      '[AH] Food Wars - 07 (1080p).mkv.mp4',
+      '[AH] Food Wars - 08 (1080p).mkv.mp4',
+      '[AH] Food Wars - 09 (1080p).mkv.mp4',
+      '[AH] Food Wars - 10 (1080p).mkv.mp4',
+      '[AH] Food Wars - 11 (1080p).mkv.mp4',
+      '[AH] Food Wars - 12 (1080p).mkv.mp4',
+      '[AH] Food Wars - 13 (1080p).mkv.mp4',
+      '[AH] Food Wars - 14 (1080p).mkv.mp4',
+      '[AH] Food Wars - 15 (1080p).mkv.mp4',
+      '[AH] Food Wars - 16 (1080p).mkv.mp4',
+      '[AH] Food Wars - 17 (1080p).mkv.mp4',
+      '[AH] Food Wars - 18 (1080p).mkv.mp4',
+      '[AH] Food Wars - 19 (1080p).mkv.mp4',
+      '[AH] Food Wars - 20 (1080p).mkv.mp4',
+      '[AH] Food Wars - 21 (1080p).mkv.mp4',
+      '[AH] Food Wars - 22 (1080p).mkv.mp4',
+      '[AH] Food Wars - 23 (1080p).mkv.mp4',
+      '[AH] Food Wars - 24 (1080p).mkv.mp4',
+    ];
+    return files.map((file) {
+      final encoded = Uri.encodeComponent(file);
+      final url = 'https://archive.org/download/$itemId/$encoded';
+      final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+      return _AnimeStreamEntry(
+        server1Url: url,
+        server3Url: s3Url,
+        server4Url: url,
+      );
+    }).toList();
+  }
+
+
 
   // --- 5 Centimeters per Second (Movie, Japanese Audio + English Sub 1080p) ---
   static List<_AnimeStreamEntry> _build5CmPerSecond() {
