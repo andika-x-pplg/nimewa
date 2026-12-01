@@ -375,6 +375,10 @@ void main() {
     expect(AnimeStreamResolver.hasCompleteEpisodes('182309', 'Grand Blue Season 2'), isTrue);
     expect(AnimeStreamResolver.hasCompleteEpisodes('98034', 'Saiki Kusuo no Ψ-nan 2'), isTrue);
     expect(AnimeStreamResolver.hasCompleteEpisodes('163263', 'Bungou Stray Dogs 5th Season'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('20447', 'Noragami'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('21613', 'Youjo Senki'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('20923', 'Food Wars!'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('18153', 'Beyond the Boundary'), isTrue);
 
     // Movies, specials, OVAs, spin-offs, and unadded seasons must stay unavailable
     const unavailableCases = [
@@ -395,6 +399,22 @@ void main() {
       ['120029', 'Bungo Stray Dogs WAN!'],
       ['189123', 'Bungo Stray Dogs WAN! 2'],
       ['98384', 'Bungo Stray Dogs: DEAD APPLE'],
+      ['115832', 'Saga of Tanya the Evil: Operation Desert Pasta'],
+      ['134869', 'Saga of Tanya the Evil Season 2'],
+      ['100878', 'Saga of Tanya the Evil - the Movie -'],
+      ['20792', 'Noragami Aragoto'],
+      ['20598', 'Noragami OVA'],
+      ['21445', 'Noragami ARAGOTO OVA'],
+      ['21518', 'Food Wars! The Second Plate'],
+      ['99255', 'Food Wars! The Third Plate'],
+      ['109963', 'Food Wars! The Fourth Plate'],
+      ['114043', 'Food Wars! The Fifth Plate'],
+      ['21656', 'Food Wars! Shokugeki no Soma OVA'],
+      ['20822', 'Beyond the Boundary: Daybreak'],
+      ['20875', 'Beyond the Boundary -I\'LL BE HERE- Past'],
+      ['21024', 'Beyond the Boundary -I\'LL BE HERE- Future'],
+      ['20496', 'Beyond the Boundary: Idol Trial!'],
+      ['108899', 'Beyond the Boundary: Mini Theater'],
     ];
     for (final c in unavailableCases) {
       expect(
