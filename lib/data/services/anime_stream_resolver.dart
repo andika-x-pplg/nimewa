@@ -244,6 +244,12 @@ class AnimeStreamResolver {
     '100878': 'youjo-senki-movie',
     '176299': 'uma-musume-rttt-movie',
     '172420': 'uma-musume-new-era-movie',
+    '21875': 'ngnl-zero',
+    '108260': 'digimon-kizuna',
+    '14669': 'aura-movie',
+    '101166': 'danmachi-orion',
+    '121026': 'healin-precure-movie',
+    '107864': 'tagatame-alchemist',
     '1535': 'death-note',
     '113415': 'jujutsu-kaisen',
     '131573': 'jujutsu-kaisen-0',
@@ -364,6 +370,12 @@ class AnimeStreamResolver {
     'youjo-senki-movie',
     'uma-musume-rttt-movie',
     'uma-musume-new-era-movie',
+    'ngnl-zero',
+    'digimon-kizuna',
+    'aura-movie',
+    'danmachi-orion',
+    'healin-precure-movie',
+    'tagatame-alchemist',
   };
 
   /// Set of anime keys known to be incomplete or lacking authentic episode files.
@@ -1732,6 +1744,12 @@ class AnimeStreamResolver {
     if (!isNumericId && (id == 'youjo-senki-movie' || ((combined.contains('youjo senki') || combined.contains('tanya the evil')) && combined.contains('movie') && !combined.contains('pasta')))) return 'youjo-senki-movie';
     if (!isNumericId && (id == 'uma-musume-rttt-movie' || (combined.contains('road to the top') && combined.contains('movie')))) return 'uma-musume-rttt-movie';
     if (!isNumericId && (id == 'uma-musume-new-era-movie' || combined.contains('beginning of a new era') || combined.contains('shinjidai no tobira') || combined.contains('shin jidai no tobira'))) return 'uma-musume-new-era-movie';
+    if (!isNumericId && (id == 'ngnl-zero' || combined.contains('no game no life zero') || combined.contains('no game, no life zero'))) return 'ngnl-zero';
+    if (!isNumericId && (id == 'digimon-kizuna' || combined.contains('last evolution kizuna'))) return 'digimon-kizuna';
+    if (!isNumericId && (id == 'aura-movie' || combined.contains('maryuuinkouga') || combined.contains('maryuuin kouga'))) return 'aura-movie';
+    if (!isNumericId && (id == 'danmachi-orion' || combined.contains('orion no ya') || combined.contains('arrow of the orion'))) return 'danmachi-orion';
+    if (!isNumericId && (id == 'healin-precure-movie' || (combined.contains('healin') && combined.contains('precure') && combined.contains('movie')))) return 'healin-precure-movie';
+    if (!isNumericId && (id == 'tagatame-alchemist' || combined.contains('ta ga tame no alchemist') || combined.contains('for whom the alchemist exists'))) return 'tagatame-alchemist';
 
     // Jujutsu Kaisen
     if (combined.contains('jujutsu') ||
@@ -2869,6 +2887,12 @@ class AnimeStreamResolver {
     'youjo-senki-movie': _buildYoujoSenkiMovie(),
     'uma-musume-rttt-movie': _buildUmaMusumeRtttMovie(),
     'uma-musume-new-era-movie': _buildUmaMusumeNewEraMovie(),
+    'ngnl-zero': _buildNgnlZero(),
+    'digimon-kizuna': _buildDigimonKizuna(),
+    'aura-movie': _buildAuraMovie(),
+    'danmachi-orion': _buildDanmachiOrion(),
+    'healin-precure-movie': _buildHealinPrecureMovie(),
+    'tagatame-alchemist': _buildTagatameAlchemist(),
   };
 
   /// Returns an authentic episode title for the given anime and episode number
@@ -4216,6 +4240,24 @@ class AnimeStreamResolver {
     ],
     'uma-musume-new-era-movie': [
       'Uma Musume: Pretty Derby - Beginning of a New Era',
+    ],
+    'ngnl-zero': [
+      'No Game No Life: Zero',
+    ],
+    'digimon-kizuna': [
+      'Digimon Adventure: Last Evolution Kizuna',
+    ],
+    'aura-movie': [
+      'Aura: Maryuuin Kouga Saigo no Tatakai',
+    ],
+    'danmachi-orion': [
+      'DanMachi: Arrow of the Orion',
+    ],
+    'healin-precure-movie': [
+      'Healin\' Good PreCure: GoGo! Big Transformation!',
+    ],
+    'tagatame-alchemist': [
+      'Ta ga Tame no Alchemist',
     ],
   };
 
@@ -6042,6 +6084,78 @@ class AnimeStreamResolver {
   static List<_AnimeStreamEntry> _buildUmaMusumeNewEraMovie() {
     const itemId = 'kusathegrass-anime-umamusume-movies';
     const file = '[tracen] Movie Umamusume Pretty Derby - Beginning of a New Era - 01 [1080p].mkv.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
+
+  // --- No Game No Life: Zero (Movie, Japanese Audio + Indonesian Sub) ---
+  static List<_AnimeStreamEntry> _buildNgnlZero() {
+    const itemId = 'no-game-no-life-zero';
+    const file = 'No Game No Life - Zero.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
+
+  // --- Digimon Adventure: Last Evolution Kizuna (Movie, Japanese Audio + Indonesian Sub) ---
+  static List<_AnimeStreamEntry> _buildDigimonKizuna() {
+    const itemId = 'digimon-adventure-last-evolution-kizuna-sub-indo';
+    const file = 'Digimon Adventure - Last Evolution Kizuna.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
+
+  // --- Aura: Maryuuin Kouga Saigo no Tatakai (Movie, Japanese Audio + Indonesian Sub) ---
+  static List<_AnimeStreamEntry> _buildAuraMovie() {
+    const itemId = 'aura-maryuuin-kouga-saigo-no-tatakai-bd-episode-01-subtitle-indonesia-720p';
+    const file = 'Aura Maryuuin Kouga Saigo no Tatakai BD Episode 01 Subtitle Indonesia-720p.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
+
+  // --- DanMachi: Arrow of the Orion (Movie, Japanese Audio + Indonesian Sub) ---
+  static List<_AnimeStreamEntry> _buildDanmachiOrion() {
+    const itemId = 'yukisubsgekijoubandungeonnideaiwomotomerunowamachigatteirudaroukaorionnoyabd480pzxcfiles';
+    const file = 'Yukisubs_Gekijouban_Dungeon_ni_Deai_wo_Motomeru_no_wa_Machigatteiru_Darou_ka-Orion_no_Ya_BD_480p_ZxcFiles.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
+
+  // --- Healin' Good PreCure the Movie (Movie, Japanese Audio + Indonesian Sub) ---
+  static List<_AnimeStreamEntry> _buildHealinPrecureMovie() {
+    const itemId = 'gatsunime.com-healin-precure-mov-bd-1080p';
+    const file = '[Gatsunime.com] HealinPrecure_Mov_BD_1080p.mp4';
+    final encoded = Uri.encodeComponent(file);
+    final url = 'https://archive.org/download/$itemId/$encoded';
+    final s3Url = 'https://archive.org/cors/$itemId/$encoded';
+    return [
+      _AnimeStreamEntry(server1Url: url, server3Url: s3Url, server4Url: url),
+    ];
+  }
+
+  // --- Ta ga Tame no Alchemist (Movie, Japanese Audio + Indonesian Sub) ---
+  static List<_AnimeStreamEntry> _buildTagatameAlchemist() {
+    const itemId = 'mitefansub-ta-ga-tame-no-alchemist';
+    const file = '[MiteFansub] Ta ga Tame no Alchemist [1080p].mp4';
     final encoded = Uri.encodeComponent(file);
     final url = 'https://archive.org/download/$itemId/$encoded';
     final s3Url = 'https://archive.org/cors/$itemId/$encoded';

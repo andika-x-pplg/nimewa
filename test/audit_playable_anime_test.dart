@@ -97,6 +97,12 @@ void main() {
       'youjo-senki-movie',
       'uma-musume-rttt-movie',
       'uma-musume-new-era-movie',
+      'ngnl-zero',
+      'digimon-kizuna',
+      'aura-movie',
+      'danmachi-orion',
+      'healin-precure-movie',
+      'tagatame-alchemist',
     ];
 
     final issues = <String>[];
@@ -416,6 +422,12 @@ void main() {
     expect(AnimeStreamResolver.hasCompleteEpisodes('100878', 'Saga of Tanya the Evil - the Movie -'), isTrue);
     expect(AnimeStreamResolver.hasCompleteEpisodes('176299', 'Uma Musume: Pretty Derby - ROAD TO THE TOP Movie'), isTrue);
     expect(AnimeStreamResolver.hasCompleteEpisodes('172420', 'Uma Musume: Pretty Derby - Beginning of a New Era'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('21875', 'No Game No Life Zero'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('108260', 'Digimon Adventure: Last Evolution Kizuna'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('14669', 'Aura: Maryuuin Kouga Saigo no Tatakai'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('101166', 'Is It Wrong to Try to Pick Up Girls in a Dungeon?: Arrow of the Orion'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('121026', 'Healin\' Good PreCure the Movie'), isTrue);
+    expect(AnimeStreamResolver.hasCompleteEpisodes('107864', 'Ta ga Tame no Alchemist'), isTrue);
 
     // Movies, specials, OVAs, spin-offs, and unadded seasons must stay unavailable
     const unavailableCases = [
@@ -439,7 +451,6 @@ void main() {
       ['133845', 'OVERLORD: The Sacred Kingdom'],
       ['98873', 'Overlord: The Undead King'],
       ['21676', 'Sword Oratoria: Is it Wrong to Try to Pick Up Girls in a Dungeon? On the Side'],
-      ['101166', 'Is It Wrong to Try to Pick Up Girls in a Dungeon?: Arrow of the Orion'],
       ['103572', 'The Quintessential Quintuplets'],
       ['109261', 'The Quintessential Quintuplets 2'],
       ['115832', 'Saga of Tanya the Evil: Operation Desert Pasta'],
