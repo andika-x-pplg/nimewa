@@ -361,7 +361,6 @@ class AnimeStreamResolver {
     'archdemon-dilemma',
     'rakudai-kishi',
     'black-clover-movie',
-    'overlord-movie',
     'youjo-senki-movie',
     'uma-musume-rttt-movie',
     'uma-musume-new-era-movie',
@@ -543,6 +542,7 @@ class AnimeStreamResolver {
     'koi-wa-ameagari',
     'make-heroine',
     'shiunji-ke',
+    'overlord-movie',
   };
 
   /// Returns true if and only if the anime or season has a complete, authentic set

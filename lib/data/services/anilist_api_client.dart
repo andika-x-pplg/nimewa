@@ -4422,7 +4422,7 @@ query ($id: Int) {
       episodeInfo: 'SUB · MOVIE',
       statusLabel: 'Tamat',
       aniListId: 133845,
-      hasVideoAvailable: true,
+      hasVideoAvailable: false,
     ),
     AnimeItem(
       id: '100878',
