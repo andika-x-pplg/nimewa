@@ -373,7 +373,7 @@ class OwnerVideoRepository {
         ));
       }
       return;
-    } else if (lowerTitle.contains('alchemist') || lowerTitle.contains('elric')) {
+    } else if (lowerTitle.contains('fullmetal alchemist') || lowerTitle.contains('elric')) {
       basePattern =
           'https://archive.org/download/ma-fullmetal-alchemist-2009-bdrip-1920x1080-av1-opus/%5BMA%5D%20FULLMETAL%20ALCHEMIST%20%282009%29%20%5BBDRip%201920x1080%20AV1%20OPUS%5D%2F%5BMA%5D%20FULLMETAL%20ALCHEMIST%20%282009%29%20{EP}%20%5BBDRip%201920x1080%20AV1%20OPUS%5D.mkv';
     } else if (lowerTitle.contains('steins') || lowerTitle.contains('okabe')) {

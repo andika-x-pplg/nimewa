@@ -100,7 +100,6 @@ void main() {
       'ngnl-zero',
       'digimon-kizuna',
       'aura-movie',
-      'danmachi-orion',
       'healin-precure-movie',
       'tagatame-alchemist',
     ];
@@ -425,9 +424,35 @@ void main() {
     expect(AnimeStreamResolver.hasCompleteEpisodes('21875', 'No Game No Life Zero'), isTrue);
     expect(AnimeStreamResolver.hasCompleteEpisodes('108260', 'Digimon Adventure: Last Evolution Kizuna'), isTrue);
     expect(AnimeStreamResolver.hasCompleteEpisodes('14669', 'Aura: Maryuuin Kouga Saigo no Tatakai'), isTrue);
-    expect(AnimeStreamResolver.hasCompleteEpisodes('101166', 'Is It Wrong to Try to Pick Up Girls in a Dungeon?: Arrow of the Orion'), isTrue);
     expect(AnimeStreamResolver.hasCompleteEpisodes('121026', 'Healin\' Good PreCure the Movie'), isTrue);
     expect(AnimeStreamResolver.hasCompleteEpisodes('107864', 'Ta ga Tame no Alchemist'), isTrue);
+
+    // Ensure OwnerVideoRepository does not hijack Ta ga Tame no Alchemist (107864) or Aura (14669)
+    OwnerVideoRepository.instance.ensureVideosForAnime(
+      aniListId: 107864,
+      seasonNumber: 1,
+      count: 1,
+      seriesTitle: 'Ta ga Tame no Alchemist',
+    );
+    expect(OwnerVideoRepository.instance.getVideosForAnime(107864), isEmpty);
+    expect(
+      AnimeStreamResolver.resolveStreamUrl(
+        animeId: '107864',
+        animeTitle: 'Ta ga Tame no Alchemist',
+        server: 'Server 1 (Fast HD)',
+        episodeNumber: 1,
+      ),
+      contains('mitefansub-ta-ga-tame-no-alchemist'),
+    );
+    expect(
+      AnimeStreamResolver.resolveStreamUrl(
+        animeId: '14669',
+        animeTitle: 'AURA: Maryuuinkouga Saigo no Tatakai',
+        server: 'Server 1 (Fast HD)',
+        episodeNumber: 1,
+      ),
+      contains('aura-maryuuin-kouga-saigo-no-tatakai'),
+    );
 
     // Movies, specials, OVAs, spin-offs, and unadded seasons must stay unavailable
     const unavailableCases = [
@@ -451,6 +476,7 @@ void main() {
       ['133845', 'OVERLORD: The Sacred Kingdom'],
       ['98873', 'Overlord: The Undead King'],
       ['21676', 'Sword Oratoria: Is it Wrong to Try to Pick Up Girls in a Dungeon? On the Side'],
+      ['101166', 'Is It Wrong to Try to Pick Up Girls in a Dungeon?: Arrow of the Orion'],
       ['103572', 'The Quintessential Quintuplets'],
       ['109261', 'The Quintessential Quintuplets 2'],
       ['115832', 'Saga of Tanya the Evil: Operation Desert Pasta'],

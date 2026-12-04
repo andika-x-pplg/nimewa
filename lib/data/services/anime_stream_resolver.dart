@@ -373,7 +373,6 @@ class AnimeStreamResolver {
     'ngnl-zero',
     'digimon-kizuna',
     'aura-movie',
-    'danmachi-orion',
     'healin-precure-movie',
     'tagatame-alchemist',
   };
@@ -555,6 +554,7 @@ class AnimeStreamResolver {
     'make-heroine',
     'shiunji-ke',
     'overlord-movie',
+    'danmachi-orion',
   };
 
   /// Returns true if and only if the anime or season has a complete, authentic set
