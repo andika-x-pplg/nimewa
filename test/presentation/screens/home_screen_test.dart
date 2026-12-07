@@ -33,13 +33,14 @@ void main() {
 
       // Verify Spotlight Carousel and first popular anime item (2026 Popular Anime)
       expect(find.byType(SpotlightCarousel), findsOneWidget);
-      expect(find.textContaining('Solo Leveling'), findsOneWidget);
+      expect(find.textContaining('Solo Leveling'), findsAtLeastNWidgets(1));
       expect(find.text('Tonton Sekarang'), findsOneWidget);
       expect(find.byIcon(Icons.add_rounded), findsOneWidget);
 
       // Verify Continue Watching empty state
       expect(find.byType(EmptyContinueWatching), findsOneWidget);
       expect(find.text('Continue watching'), findsOneWidget);
+      expect(find.text('Anime Tamat'), findsOneWidget);
       expect(find.text('Tidak ada riwayat tonton saat ini.'), findsOneWidget);
 
       // Verify CustomBottomNavBar and all 5 tabs

@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../data/models/anime_item.dart';
 import '../../data/models/my_list_entry.dart';
+import '../../data/services/anilist_api_client.dart';
 import '../../data/services/anime_api_client.dart';
 import '../../data/services/anime_stream_service.dart';
 import '../../data/services/my_list_repository.dart';
@@ -12,7 +13,11 @@ import '../widgets/continue_watching_strip.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/empty_continue_watching.dart';
 import '../widgets/home_header.dart';
+import '../widgets/completed_anime_section.dart';
+import '../widgets/movie_anime_section.dart';
+import '../widgets/playable_anime_section.dart';
 import '../widgets/spotlight_carousel.dart';
+import 'completed_anime_screen.dart';
 import 'anime_detail_screen.dart';
 import 'anime_watch_screen.dart';
 import 'explore_screen.dart';
@@ -48,6 +53,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<AnimeItem> _spotlightItems = AnimeApiClient.cachedTrendingAnime;
   bool _isLoadingSpotlight = false;
   String? _spotlightError;
+
+  final ScrollController _homeScrollController = ScrollController();
 
   @override
   void initState() {
@@ -264,6 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bottom: false,
       child: SingleChildScrollView(
         key: const Key('home_screen_scroll_view'),
+        controller: _homeScrollController,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -290,6 +298,76 @@ class _HomeScreenState extends State<HomeScreen> {
                   });
                 },
               ),
+            const SizedBox(height: 24),
+            CompletedAnimeSection(
+              items: CompletedAnimeSection.selectWeeklyCompleted(
+                AniListApiClient.cachedTrendingAnime,
+                excludeIds: _spotlightItems.map((e) => e.id).toSet(),
+              ),
+              onAnimeTap: _openAnimeDetail,
+              onSeeAllTap: () {
+                final allCompleted =
+                    CompletedAnimeSection.selectAllWeeklyCompleted(
+                  AniListApiClient.cachedTrendingAnime,
+                );
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CompletedAnimeScreen(
+                      items: allCompleted,
+                      onAnimeTap: _openAnimeDetail,
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 24),
+            PlayableAnimeSection(
+              items: PlayableAnimeSection.selectAllPlayable(
+                AniListApiClient.cachedTrendingAnime,
+              ),
+              scrollController: _homeScrollController,
+              onAnimeTap: _openAnimeDetail,
+              onSeeAllTap: () {
+                final allPlayable = PlayableAnimeSection.selectAllPlayable(
+                  AniListApiClient.cachedTrendingAnime,
+                );
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CompletedAnimeScreen(
+                      title: 'Video Tersedia',
+                      subtitle:
+                          '${allPlayable.length} anime bisa ditonton di Nimeva',
+                      searchHint: 'Cari anime yang tersedia...',
+                      items: allPlayable,
+                      onAnimeTap: _openAnimeDetail,
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 24),
+            MovieAnimeSection(
+              items: MovieAnimeSection.selectAllMovies(
+                AniListApiClient.cachedTrendingAnime,
+              ),
+              onAnimeTap: _openAnimeDetail,
+              onSeeAllTap: () {
+                final allMovies = MovieAnimeSection.selectAllMovies(
+                  AniListApiClient.cachedTrendingAnime,
+                );
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CompletedAnimeScreen(
+                      title: 'Anime Movie',
+                      subtitle: '${allMovies.length} film anime pilihan',
+                      searchHint: 'Cari anime movie atau genre...',
+                      items: allMovies,
+                      onAnimeTap: _openAnimeDetail,
+                    ),
+                  ),
+                );
+              },
+            ),
             const SizedBox(height: 24),
           ],
         ),
