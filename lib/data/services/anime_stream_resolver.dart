@@ -250,6 +250,10 @@ class AnimeStreamResolver {
     '101166': 'danmachi-orion',
     '121026': 'healin-precure-movie',
     '107864': 'tagatame-alchemist',
+    '127090': 'isekai-meikyuu-harem',
+    '113425': 'kaifuku-jutsushi',
+    '97767': 'high-school-dxd-hero',
+    '21378': 'masou-gakuen-hxh',
     '1535': 'death-note',
     '113415': 'jujutsu-kaisen',
     '131573': 'jujutsu-kaisen-0',
@@ -375,6 +379,9 @@ class AnimeStreamResolver {
     'aura-movie',
     'healin-precure-movie',
     'tagatame-alchemist',
+    'kaifuku-jutsushi',
+    'high-school-dxd-hero',
+    'masou-gakuen-hxh',
   };
 
   /// Set of anime keys known to be incomplete or lacking authentic episode files.
@@ -555,6 +562,7 @@ class AnimeStreamResolver {
     'shiunji-ke',
     'overlord-movie',
     'danmachi-orion',
+    'isekai-meikyuu-harem',
   };
 
   /// Returns true if and only if the anime or season has a complete, authentic set
@@ -1750,6 +1758,10 @@ class AnimeStreamResolver {
     if (!isNumericId && (id == 'danmachi-orion' || combined.contains('orion no ya') || combined.contains('arrow of the orion'))) return 'danmachi-orion';
     if (!isNumericId && (id == 'healin-precure-movie' || (combined.contains('healin') && combined.contains('precure') && combined.contains('movie')))) return 'healin-precure-movie';
     if (!isNumericId && (id == 'tagatame-alchemist' || combined.contains('ta ga tame no alchemist') || combined.contains('for whom the alchemist exists'))) return 'tagatame-alchemist';
+    if (!isNumericId && (id == 'isekai-meikyuu-harem' || combined.contains('isekai meikyuu de harem') || combined.contains('harem in the labyrinth'))) return 'isekai-meikyuu-harem';
+    if (!isNumericId && (id == 'kaifuku-jutsushi' || combined.contains('kaifuku jutsushi') || combined.contains('redo of healer'))) return 'kaifuku-jutsushi';
+    if (!isNumericId && (id == 'high-school-dxd-hero' || combined.contains('high school dxd hero') || combined.contains('highschool dxd hero'))) return 'high-school-dxd-hero';
+    if (!isNumericId && (id == 'masou-gakuen-hxh' || combined.contains('masou gakuen') || combined.contains('hybrid x heart'))) return 'masou-gakuen-hxh';
 
     // Jujutsu Kaisen
     if (combined.contains('jujutsu') ||
@@ -2893,6 +2905,10 @@ class AnimeStreamResolver {
     'danmachi-orion': _buildDanmachiOrion(),
     'healin-precure-movie': _buildHealinPrecureMovie(),
     'tagatame-alchemist': _buildTagatameAlchemist(),
+    'isekai-meikyuu-harem': _buildIsekaiMeikyuuHarem(),
+    'kaifuku-jutsushi': _buildKaifukuJutsushi(),
+    'high-school-dxd-hero': _buildHighSchoolDxdHero(),
+    'masou-gakuen-hxh': _buildMasouGakuenHxh(),
   };
 
   /// Returns an authentic episode title for the given anime and episode number
@@ -4259,7 +4275,60 @@ class AnimeStreamResolver {
     'tagatame-alchemist': [
       'Ta ga Tame no Alchemist',
     ],
+    'isekai-meikyuu-harem': [
+      'Episode 1', 'Episode 2', 'Episode 3', 'Episode 4', 'Episode 5', 'Episode 6',
+      'Episode 7', 'Episode 8', 'Episode 9', 'Episode 10', 'Episode 11', 'Episode 12',
+    ],
+    'kaifuku-jutsushi': [
+      'Episode 1', 'Episode 2', 'Episode 3', 'Episode 4', 'Episode 5', 'Episode 6',
+      'Episode 7', 'Episode 8', 'Episode 9', 'Episode 10', 'Episode 11', 'Episode 12',
+    ],
+    'high-school-dxd-hero': [
+      'Episode 0',
+      'Episode 1', 'Episode 2', 'Episode 3', 'Episode 4', 'Episode 5', 'Episode 6',
+      'Episode 7', 'Episode 8', 'Episode 9', 'Episode 10', 'Episode 11', 'Episode 12',
+    ],
+    'masou-gakuen-hxh': [
+      'Episode 1', 'Episode 2', 'Episode 3', 'Episode 4', 'Episode 5', 'Episode 6',
+      'Episode 7', 'Episode 8', 'Episode 9', 'Episode 10', 'Episode 11', 'Episode 12',
+    ],
   };
+
+  static List<_AnimeStreamEntry> _buildIsekaiMeikyuuHarem() {
+    return List.generate(12, (i) {
+      final ep = i + 1;
+      final pad = ep.toString().padLeft(2, '0');
+      final url = 'https://archive.org/download/isekai-meikyuu-de-harem-w0-/Isekai%20Meikyuu%20de%20Harem%20wo%20$pad.mp4';
+      return _AnimeStreamEntry(server1Url: url, server3Url: url);
+    });
+  }
+
+  static List<_AnimeStreamEntry> _buildKaifukuJutsushi() {
+    return List.generate(12, (i) {
+      final ep = i + 1;
+      final pad = ep.toString().padLeft(3, '0');
+      final url = 'https://archive.org/download/kaifuku-jutsushi-no-yarinaoshi_202605/$pad%20-%20kaifuku-jutsushi-no-yarinaoshi-$ep.mp4';
+      return _AnimeStreamEntry(server1Url: url, server3Url: url);
+    });
+  }
+
+  static List<_AnimeStreamEntry> _buildHighSchoolDxdHero() {
+    return List.generate(13, (i) {
+      final pad = i.toString().padLeft(2, '0');
+      final url = 'https://archive.org/download/high-school-dxd-hero-s4/High%20School%20DxD%20S4%20$pad.mp4';
+      return _AnimeStreamEntry(server1Url: url, server3Url: url);
+    });
+  }
+
+  static List<_AnimeStreamEntry> _buildMasouGakuenHxh() {
+    return List.generate(12, (i) {
+      final ep = i + 1;
+      final pad = ep.toString().padLeft(2, '0');
+      final sep = ep == 12 ? '' : '%20';
+      final url = 'https://archive.org/download/masou-gakuen-hxh/Masou%20Gakuen%20HxH%20-%20$pad${sep}_BD720p.mp4';
+      return _AnimeStreamEntry(server1Url: url, server3Url: url);
+    });
+  }
 
   // --- Seirei Gensouki Season 1 (12 Episodes, Japanese Audio + English Sub 1080p) ---
   static List<_AnimeStreamEntry> _buildSeireiGensoukiS1() {
