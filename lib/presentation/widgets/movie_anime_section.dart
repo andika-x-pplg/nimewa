@@ -185,6 +185,7 @@ class _LandscapeMovieCard extends StatelessWidget {
                       Image.network(
                         _displayImageUrl,
                         fit: BoxFit.cover,
+                        cacheWidth: 480,
                         alignment: Alignment.topCenter,
                         errorBuilder: (_, __, ___) => Image.network(
                           anime.posterUrl,

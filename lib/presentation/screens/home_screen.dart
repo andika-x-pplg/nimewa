@@ -55,6 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _spotlightError;
 
   final ScrollController _homeScrollController = ScrollController();
+  final PageController _pageController = PageController();
 
   @override
   void initState() {
@@ -375,43 +376,76 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildBody() {
-    switch (_currentIndex) {
-      case 1:
-        return ExploreScreen(
-          streamService: _streamService,
-          onAnimeTap: _openAnimeDetail,
+  void _navigateToTab(int index) {
+    if (_currentIndex == index) return;
+    setState(() {
+      _currentIndex = index;
+    });
+    if (_pageController.hasClients) {
+      final currentPage = _pageController.page?.round() ?? _currentIndex;
+      if ((index - currentPage).abs() <= 1) {
+        _pageController.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
         );
-      case 2:
-        return ScheduleScreen(
-          scheduleService: _scheduleService,
-          onAnimeTap: _openAnimeDetail,
-        );
-      case 3:
-        return MyListScreen(
-          repository: _myListRepo,
-          streamService: _streamService,
-          onExploreTap: () {
-            setState(() {
-              _currentIndex = 1;
-            });
-          },
-        );
-      case 4:
-        return ProfileScreen(
-          profileRepository: _profileRepo,
-          myListRepository: _myListRepo,
-          streamService: _streamService,
-          onNavigateTab: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-        );
-      case 0:
-      default:
-        return _buildHomeTab();
+      } else {
+        _pageController.jumpToPage(index);
+      }
     }
+  }
+
+  Widget _buildBody() {
+    return PageView(
+      controller: _pageController,
+      allowImplicitScrolling: true,
+      physics: const PageScrollPhysics(parent: ClampingScrollPhysics()),
+      onPageChanged: (index) {
+        if (_currentIndex != index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        }
+      },
+      children: [
+        RepaintBoundary(child: _KeepAliveTab(child: _buildHomeTab())),
+        RepaintBoundary(
+          child: _KeepAliveTab(
+            child: ExploreScreen(
+              streamService: _streamService,
+              onAnimeTap: _openAnimeDetail,
+            ),
+          ),
+        ),
+        RepaintBoundary(
+          child: _KeepAliveTab(
+            child: ScheduleScreen(
+              scheduleService: _scheduleService,
+              onAnimeTap: _openAnimeDetail,
+            ),
+          ),
+        ),
+        RepaintBoundary(
+          child: _KeepAliveTab(
+            child: MyListScreen(
+              repository: _myListRepo,
+              streamService: _streamService,
+              onExploreTap: () => _navigateToTab(1),
+            ),
+          ),
+        ),
+        RepaintBoundary(
+          child: _KeepAliveTab(
+            child: ProfileScreen(
+              profileRepository: _profileRepo,
+              myListRepository: _myListRepo,
+              streamService: _streamService,
+              onNavigateTab: _navigateToTab,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -421,12 +455,30 @@ class _HomeScreenState extends State<HomeScreen> {
       body: _buildBody(),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
+        onTap: _navigateToTab,
+        pageController: _pageController,
       ),
     );
+  }
+}
+
+class _KeepAliveTab extends StatefulWidget {
+  const _KeepAliveTab({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAliveTab> createState() => _KeepAliveTabState();
+}
+
+class _KeepAliveTabState extends State<_KeepAliveTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

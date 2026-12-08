@@ -177,6 +177,7 @@ class CompletedAnimeCard extends StatelessWidget {
                     Image.network(
                       anime.posterUrl,
                       fit: BoxFit.cover,
+                      cacheWidth: 320,
                       errorBuilder: (_, __, ___) => Container(
                         color: AppColors.surface,
                         alignment: Alignment.center,
