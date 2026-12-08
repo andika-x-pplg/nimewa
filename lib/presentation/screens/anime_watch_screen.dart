@@ -59,6 +59,8 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
   String? _serverErrorMessage;
 
   VideoPlayerController? _videoController;
+  VideoPlayerController? _preloadedController;
+  String? _preloadedUrl;
   bool _isVideoInitialized = false;
   bool _isVideoBuffering = false;
   int _lastExpPositionSeconds = 0;
@@ -117,6 +119,7 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
     _saveWatchHistory();
     _videoController?.removeListener(_videoListener);
     _videoController?.dispose();
+    _preloadedController?.dispose();
     super.dispose();
   }
 
@@ -162,22 +165,42 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
       url = _getStreamUrlForServer('Server 1 (Fast HD)', _currentEpisode);
     }
 
-    _videoController?.removeListener(_videoListener);
-    await _videoController?.dispose();
+    final oldController = _videoController;
+    _videoController = null;
+    oldController?.removeListener(_videoListener);
+    oldController?.dispose();
 
-    final controller = VideoPlayerController.networkUrl(
-      Uri.parse(url),
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-    );
+    VideoPlayerController controller;
+    if (_preloadedController != null &&
+        _preloadedUrl == url &&
+        _preloadedController!.value.isInitialized) {
+      controller = _preloadedController!;
+      _preloadedController = null;
+      _preloadedUrl = null;
+    } else {
+      controller = VideoPlayerController.networkUrl(
+        Uri.parse(url),
+        httpHeaders: const {'Connection': 'keep-alive'},
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+    }
     _videoController = controller;
 
     try {
-      await controller.initialize();
-      if (savedPosition > Duration.zero && savedPosition < controller.value.duration) {
-        await controller.seekTo(savedPosition);
+      if (!controller.value.isInitialized) {
+        await controller.initialize();
       }
       controller.addListener(_videoListener);
-      await controller.play();
+      if (savedPosition > Duration.zero &&
+          savedPosition < controller.value.duration) {
+        controller.seekTo(savedPosition).then((_) {
+          if (mounted && _videoController == controller) {
+            controller.play();
+          }
+        });
+      } else {
+        await controller.play();
+      }
       if (mounted) {
         setState(() {
           _isVideoInitialized = true;
@@ -185,6 +208,7 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
           _isPlaying = true;
           _serverErrorMessage = null;
         });
+        _preloadNextEpisode();
       }
     } catch (_) {
       // Auto-failover across active servers if primary encountered an issue
@@ -343,6 +367,32 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
     return isMovie ? const Duration(minutes: 105) : _totalDuration;
   }
 
+  void _preloadNextEpisode() {
+    final nextIndex = _currentEpisodeIndex + 1;
+    if (nextIndex >= widget.anime.episodes.length) return;
+    final nextEp = widget.anime.episodes[nextIndex];
+    final nextUrl = _getStreamUrlForServer(_selectedServer, nextEp);
+    if (nextUrl.isEmpty || nextUrl == _preloadedUrl) return;
+
+    _preloadedController?.dispose();
+    _preloadedController = null;
+    _preloadedUrl = nextUrl;
+
+    final preload = VideoPlayerController.networkUrl(
+      Uri.parse(nextUrl),
+      httpHeaders: const {'Connection': 'keep-alive'},
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    _preloadedController = preload;
+    preload.initialize().catchError((_) {
+      if (_preloadedController == preload) {
+        _preloadedController = null;
+        _preloadedUrl = null;
+      }
+      preload.dispose();
+    });
+  }
+
   void _seekRelative(int seconds) {
     final current = _currentPosition;
     final duration = _effectiveDuration;
@@ -353,8 +403,13 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
     setState(() {
       _currentPosition = clamped;
     });
-    if (_videoController != null && _videoController!.value.isInitialized) {
-      _videoController!.seekTo(clamped);
+    final controller = _videoController;
+    if (controller != null && controller.value.isInitialized) {
+      controller.seekTo(clamped).then((_) {
+        if (_isPlaying && mounted && !controller.value.isPlaying) {
+          controller.play();
+        }
+      });
     }
   }
 
