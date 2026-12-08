@@ -165,6 +165,13 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
       url = _getStreamUrlForServer('Server 1 (Fast HD)', _currentEpisode);
     }
 
+    if (mounted) {
+      setState(() {
+        _isVideoInitialized = false;
+        _isVideoBuffering = true;
+      });
+    }
+
     final oldController = _videoController;
     _videoController = null;
     oldController?.removeListener(_videoListener);
@@ -285,9 +292,10 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
   }
 
   void _onServerSelected(String server) {
+    final available = _isServerAvailable(server);
     setState(() {
       _selectedServer = server;
-      if (!_isServerAvailable(server)) {
+      if (!available) {
         _isPlaying = false;
         _serverErrorMessage =
             'Server 2 sedang gangguan / maintenance. Silakan beralih ke Server 1 atau Server 3 yang aktif.';
@@ -295,9 +303,11 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
       } else {
         _serverErrorMessage = null;
         _isPlaying = true;
-        _initializePlayer();
       }
     });
+    if (available) {
+      _initializePlayer();
+    }
   }
 
   int get _currentEpisodeIndex {
