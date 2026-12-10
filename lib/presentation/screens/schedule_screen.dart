@@ -3,19 +3,24 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../data/models/anime_item.dart';
 import '../../data/models/schedule_entry.dart';
+import '../../data/services/release_notification_repository.dart';
 import '../../data/services/schedule_service.dart';
+import '../widgets/notification_permission_dialog.dart';
 import '../widgets/schedule_timeline_card.dart';
 import '../widgets/schedule_week_bar.dart';
+import 'notifications_screen.dart';
 
 /// Responsive weekly anime release schedule screen backed by [ScheduleService].
 class ScheduleScreen extends StatefulWidget {
   final ScheduleService? scheduleService;
+  final ReleaseNotificationRepository? notificationRepository;
   final void Function(AnimeItem anime)? onAnimeTap;
   final DateTime Function()? nowProvider;
 
   const ScheduleScreen({
     super.key,
     this.scheduleService,
+    this.notificationRepository,
     this.onAnimeTap,
     this.nowProvider,
   });
@@ -31,14 +36,15 @@ class _ScheduleScreenState extends State<ScheduleScreen>
   static const double _maxContentWidth = 960.0;
 
   late final ScheduleService _scheduleService;
+  late final ReleaseNotificationRepository _notificationRepo;
   late DateTime Function() _nowProvider;
   late DateTime _selectedDate;
 
   WeeklyScheduleResult? _scheduleResult;
   bool _isLoading = true;
   String? _errorMessage;
-  bool _onlyReminders = false;
-  final Set<String> _remindedKeys = <String>{};
+  Set<String> get _remindedKeys =>
+      _notificationRepo.reminders.map((r) => r.key).toSet();
   int _loadRequestId = 0;
   String? _loadingWeekKey;
   String? _pendingRolloverWeekKey;
@@ -48,10 +54,19 @@ class _ScheduleScreenState extends State<ScheduleScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _scheduleService = widget.scheduleService ?? ScheduleService();
+    _notificationRepo =
+        widget.notificationRepository ?? ReleaseNotificationRepository.instance;
+    _notificationRepo.addListener(_onNotificationRepoChanged);
+    _notificationRepo.init();
+    _notificationRepo.refreshPermissionStatus();
     _nowProvider = widget.nowProvider ?? DateTime.now;
     final initialNow = _currentNow();
     _selectedDate = _dateOnly(initialNow);
     _loadSchedule(updateStateBeforeFetch: false);
+  }
+
+  void _onNotificationRepoChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -72,6 +87,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
 
   @override
   void dispose() {
+    _notificationRepo.removeListener(_onNotificationRepoChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -141,7 +157,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
       '${entry.scheduleId}:${entry.mediaId}';
 
   bool _isReminded(ScheduleEntry entry) =>
-      _remindedKeys.contains(_entryReminderKey(entry));
+      _notificationRepo.isReminded(_entryReminderKey(entry));
 
   DateTime _resolveSelectedDate(List<DateTime> weekDays, DateTime today) {
     final selectedKey = ScheduleDateHelper.dateKey(_selectedDate);
@@ -212,26 +228,82 @@ class _ScheduleScreenState extends State<ScheduleScreen>
           _isLoading = false;
           _loadingWeekKey = null;
         });
-        _showSnackBar('Gagal memperbarui jadwal. Periksa koneksi internet Anda.');
+        _showSnackBar(
+            'Gagal memperbarui jadwal. Periksa koneksi internet Anda.');
       }
     }
   }
 
-  void _toggleReminder(ScheduleEntry entry) {
+  Future<void> _toggleReminder(ScheduleEntry entry) async {
     final key = _entryReminderKey(entry);
-    final added = !_remindedKeys.contains(key);
-    setState(() {
-      if (added) {
-        _remindedKeys.add(key);
-      } else {
-        _remindedKeys.remove(key);
-      }
-    });
 
-    final message = added
-        ? 'Pengingat diaktifkan untuk ${entry.title} Ep. ${entry.episodeNumber}.'
-        : 'Pengingat dihapus untuk ${entry.title} Ep. ${entry.episodeNumber}.';
-    _showSnackBar(message);
+    if (_isReminded(entry)) {
+      await _notificationRepo.removeReminder(key);
+      if (!mounted) return;
+      _showSnackBar(
+        'Pengingat dihapus untuk ${entry.title} Ep. ${entry.episodeNumber}.',
+      );
+      return;
+    }
+
+    // Adding a reminder requires OS notification permission. When it is
+    // not granted, ask again via the rationale dialog first.
+    var granted = await _notificationRepo.refreshPermissionStatus();
+    if (!granted && mounted) {
+      final accepted = await showNotificationPermissionDialog(context);
+      if (!mounted) return;
+      if (!accepted) {
+        await _notificationRepo.markPermissionPromptSeen(granted: false);
+        if (!mounted) return;
+        _showSnackBar(
+          'Notifikasi belum diizinkan. Pengingat untuk ${entry.title} '
+          'tidak disimpan.',
+        );
+        return;
+      }
+      granted = await _notificationRepo.requestPermission();
+      if (!mounted) return;
+      if (!granted) {
+        _showSnackBar(
+          'Izin notifikasi ditolak. Aktifkan lewat Pengaturan HP untuk '
+          'menerima pengingat rilis episode.',
+        );
+        return;
+      }
+    }
+
+    await _notificationRepo.addReminder(entry);
+    if (!mounted) return;
+    _showSnackBar(
+      'Pengingat diaktifkan untuk ${entry.title} Ep. ${entry.episodeNumber}.',
+    );
+  }
+
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationsScreen(
+          notificationRepository: _notificationRepo,
+          onNotificationTap: widget.onAnimeTap == null
+              ? null
+              : (mediaId) {
+                  final anime = _findEntryAnimeItem(mediaId);
+                  if (anime != null) widget.onAnimeTap!(anime);
+                },
+        ),
+      ),
+    );
+  }
+
+  AnimeItem? _findEntryAnimeItem(int mediaId) {
+    final result = _scheduleResult;
+    if (result == null) return null;
+    for (final entries in result.entriesByDateKey.values) {
+      for (final entry in entries) {
+        if (entry.mediaId == mediaId) return entry.toAnimeItem();
+      }
+    }
+    return null;
   }
 
   void _showSnackBar(String message) {
@@ -356,63 +428,49 @@ class _ScheduleScreenState extends State<ScheduleScreen>
           ),
         ),
         const SizedBox(width: 12),
-        _buildReminderFilterButton(),
+        _buildNotificationsButton(),
       ],
     );
   }
 
-  Widget _buildReminderFilterButton() {
-    final hasReminders = _remindedKeys.isNotEmpty;
+  Widget _buildNotificationsButton() {
+    final hasUnread = _notificationRepo.hasUnread;
     return Semantics(
       button: true,
-      toggled: _onlyReminders,
-      label: _onlyReminders
-          ? 'Tampilkan semua jadwal'
-          : 'Filter hanya pengingat',
+      label: 'Notifikasi',
       child: Tooltip(
-        message: 'Hanya Pengingat',
+        message: 'Notifikasi',
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            key: const Key('schedule_reminder_filter_button'),
-            onTap: () {
-              setState(() {
-                _onlyReminders = !_onlyReminders;
-              });
-            },
+            key: const Key('schedule_notifications_button'),
+            onTap: _openNotifications,
             borderRadius: BorderRadius.circular(22),
             child: Ink(
               width: 44,
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _onlyReminders
-                    ? AppColors.accentBlue.withValues(alpha: 0.16)
-                    : AppColors.surfaceElevated,
+                color: AppColors.surfaceElevated,
                 border: Border.all(
-                  color: _onlyReminders
-                      ? AppColors.accentBlue
-                      : AppColors.borderSubtle,
+                  color: AppColors.borderSubtle,
                   width: 1.0,
                 ),
               ),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  Icon(
-                    _onlyReminders
-                        ? Icons.notifications_active_rounded
-                        : Icons.notifications_none_rounded,
+                  const Icon(
+                    Icons.notifications_outlined,
                     size: 21,
-                    color: _onlyReminders
-                        ? AppColors.accentBlue
-                        : AppColors.textPrimary,
+                    color: AppColors.textPrimary,
                   ),
-                  if (hasReminders && !_onlyReminders)
+                  if (hasUnread)
                     Positioned(
                       top: 9,
                       right: 9,
                       child: Container(
+                        key: const Key('schedule_notification_badge'),
                         width: 7,
                         height: 7,
                         decoration: const BoxDecoration(
@@ -463,9 +521,7 @@ class _ScheduleScreenState extends State<ScheduleScreen>
     }
 
     final dayEntries = result.entriesForDate(selectedDate);
-    final visibleEntries = _onlyReminders
-        ? dayEntries.where(_isReminded).toList()
-        : dayEntries;
+    final visibleEntries = dayEntries;
 
     return [
       SliverPadding(
@@ -638,38 +694,6 @@ class _ScheduleScreenState extends State<ScheduleScreen>
             ),
           ],
         ),
-        if (_onlyReminders) ...[
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceCard,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: AppColors.accentBlue.withValues(alpha: 0.6),
-                width: 1.0,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.notifications_active_rounded,
-                  size: 15,
-                  color: AppColors.accentBlue,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Hanya Pengingat · ${_remindedKeys.length} aktif',
-                  style: AppTypography.labelMedium.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -853,41 +877,24 @@ class _ScheduleScreenState extends State<ScheduleScreen>
     required DateTime selectedDate,
     required DateTime today,
   }) {
-    final isReminderFilter = _onlyReminders;
-    final isSelectedToday =
-        ScheduleDateHelper.dateKey(selectedDate) ==
+    final isSelectedToday = ScheduleDateHelper.dateKey(selectedDate) ==
         ScheduleDateHelper.dateKey(today);
 
-    final IconData icon;
-    final String message;
+    final IconData icon = Icons.calendar_today_rounded;
+    final String message = 'Tidak ada jadwal tayang pada hari ini.';
     final String actionLabel;
     final VoidCallback onAction;
 
-    if (isReminderFilter) {
-      icon = Icons.notifications_off_outlined;
-      message = _remindedKeys.isEmpty
-          ? 'Belum ada anime yang diingatkan.'
-          : 'Tidak ada pengingat pada hari ini.';
-      actionLabel = 'Reset Filter';
+    if (isSelectedToday) {
+      actionLabel = 'Muat Ulang';
+      onAction = () => _loadSchedule(forceRefresh: true);
+    } else {
+      actionLabel = 'Kembali ke Hari Ini';
       onAction = () {
         setState(() {
-          _onlyReminders = false;
+          _selectedDate = today;
         });
       };
-    } else {
-      icon = Icons.calendar_today_rounded;
-      message = 'Tidak ada jadwal tayang pada hari ini.';
-      if (isSelectedToday) {
-        actionLabel = 'Muat Ulang';
-        onAction = () => _loadSchedule(forceRefresh: true);
-      } else {
-        actionLabel = 'Kembali ke Hari Ini';
-        onAction = () {
-          setState(() {
-            _selectedDate = today;
-          });
-        };
-      }
     }
 
     return Center(

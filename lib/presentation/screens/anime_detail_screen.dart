@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../data/models/anime_detail.dart';
@@ -11,6 +10,7 @@ import '../../data/services/my_list_repository.dart';
 import '../../data/services/user_profile_repository.dart';
 import '../widgets/anime_characters_section.dart';
 import '../widgets/anime_image_placeholder.dart';
+import '../widgets/official_streaming_actions.dart';
 import 'anime_watch_screen.dart';
 
 /// Screen displaying anime information, synopsis, and episode streaming list.
@@ -602,63 +602,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
   }
 
   Future<void> _openOfficialStreaming(List<AnimeExternalLink> links) async {
-    if (links.isEmpty) return;
-    if (links.length == 1) {
-      final uri = Uri.tryParse(links.first.url);
-      if (uri != null) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
-      return;
-    }
-
-    if (!mounted) return;
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.surfaceElevated,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Pilih Platform Streaming Resmi',
-                  style: AppTypography.titleMedium.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...links.map((link) => ListTile(
-                      leading: const Icon(Icons.ondemand_video_rounded,
-                          color: AppColors.accentBlue),
-                      title: Text(
-                        link.site.isNotEmpty ? link.site : 'Platform Resmi',
-                        style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w600),
-                      ),
-                      trailing: const Icon(Icons.arrow_forward_ios_rounded,
-                          size: 14, color: AppColors.textMuted),
-                      onTap: () async {
-                        Navigator.of(ctx).pop();
-                        final uri = Uri.tryParse(link.url);
-                        if (uri != null) {
-                          await launchUrl(uri,
-                              mode: LaunchMode.externalApplication);
-                        }
-                      },
-                    )),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+    if (!mounted || links.isEmpty) return;
+    await openOfficialStreaming(context, links);
   }
 
   Widget _buildSynopsisSection(AnimeDetail? detail) {

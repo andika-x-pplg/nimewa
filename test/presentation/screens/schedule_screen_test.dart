@@ -5,11 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nimeva/core/theme/app_theme.dart';
 import 'package:nimeva/data/models/anime_item.dart';
 import 'package:nimeva/data/models/schedule_entry.dart';
+import 'package:nimeva/data/services/release_notification_repository.dart';
 import 'package:nimeva/data/services/schedule_service.dart';
 import 'package:nimeva/presentation/screens/anime_detail_screen.dart';
 import 'package:nimeva/presentation/screens/home_screen.dart';
 import 'package:nimeva/presentation/screens/schedule_screen.dart';
 import 'package:nimeva/presentation/widgets/schedule_timeline_card.dart';
+import '../../helpers/fake_reminder_notification_scheduler.dart';
 
 class _FakeScheduleService extends ScheduleService {
   Future<WeeklyScheduleResult> Function({
@@ -162,7 +164,8 @@ void main() {
   }
 
   group('ScheduleScreen Widget Tests', () {
-    testWidgets('shows loading state initially before data arrives', (tester) async {
+    testWidgets('shows loading state initially before data arrives',
+        (tester) async {
       final completer = Completer<WeeklyScheduleResult>();
       final service = _FakeScheduleService(
         ({now, forceRefresh = false}) => completer.future,
@@ -249,6 +252,9 @@ void main() {
         expect(find.text('Akan Tayang · Kam, 26 Nov'), findsOneWidget);
         expect(find.text('Dandadan'), findsOneWidget);
         expect(find.text('One Piece'), findsOneWidget);
+        // With the timeline rail back on the schedule screen, the clock
+        // label sits in the rail and the status text carries no prefix.
+        expect(find.text('23:00'), findsOneWidget);
         expect(
           find.text('Libur minggu ini · Tayang lagi 3 Des'),
           findsOneWidget,
@@ -298,16 +304,25 @@ void main() {
     );
 
     testWidgets(
-      'toggles episode reminder with SnackBar, filters with header Hanya Pengingat button, and offers reset on empty reminder day',
+      'toggles episode reminder with SnackBar; schedule has no Hanya Pengingat filter pill',
       (tester) async {
         final service = _FakeScheduleService(
           ({now, forceRefresh = false}) async => buildSampleWeekResult(),
         );
 
+        final grantedRepo = ReleaseNotificationRepository(
+          disablePersistence: true,
+          scheduler: FakeReminderNotificationScheduler(enabled: true),
+          clock: () => fixedNow,
+        );
+        await grantedRepo.init();
+        await grantedRepo.refreshPermissionStatus();
+
         await tester.pumpWidget(
           wrapScreen(
             ScheduleScreen(
               scheduleService: service,
+              notificationRepository: grantedRepo,
               nowProvider: () => fixedNow,
             ),
           ),
@@ -334,36 +349,26 @@ void main() {
           findsOneWidget,
         );
 
-        // Tap header filter bell (>= 44x44)
-        final headerFilterFinder = find.ancestor(
-          of: find.byIcon(Icons.notifications_none_rounded),
-          matching: find.byType(InkWell),
-        ).first;
-        final filterSize = tester.getSize(headerFilterFinder);
-        expect(filterSize.width, greaterThanOrEqualTo(44));
-        expect(filterSize.height, greaterThanOrEqualTo(44));
+        // Reminder persisted in the repository (bell state source).
+        expect(grantedRepo.reminders.length, equals(1));
 
-        await tester.tap(headerFilterFinder);
-        await tester.pumpAndSettle();
+        // No "Hanya Pengingat" filter pill/button anywhere in the schedule.
+        expect(
+          find.byKey(const Key('schedule_reminder_filter_button')),
+          findsNothing,
+        );
+        expect(find.textContaining('Hanya Pengingat'), findsNothing);
+        expect(find.text('Reset Filter'), findsNothing);
 
-        expect(find.textContaining('Hanya Pengingat'), findsOneWidget);
-        expect(find.text('Solo Leveling'), findsOneWidget);
-        expect(find.text('Sousou no Frieren'), findsNothing);
+        // Other entries stay visible (no reminder filtering).
+        expect(find.text('Sousou no Frieren'), findsOneWidget);
 
-        // Switch to Thursday (26) which has no reminded entries -> empty reminder state
+        // Switch to Thursday (26): full lineup shows as usual.
         await tester.tap(find.text('26'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Dandadan'), findsNothing);
-        expect(find.text('Reset Filter'), findsOneWidget);
-
-        // Tap Reset Filter restores full Thursday lineup
-        await tester.tap(find.text('Reset Filter'));
         await tester.pumpAndSettle();
 
         expect(find.text('Dandadan'), findsOneWidget);
         expect(find.text('One Piece'), findsOneWidget);
-        expect(find.textContaining('Hanya Pengingat'), findsNothing);
       },
     );
 
@@ -399,7 +404,8 @@ void main() {
         await tester.tap(find.text('24'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Tidak ada jadwal tayang pada hari ini.'), findsOneWidget);
+        expect(find.text('Tidak ada jadwal tayang pada hari ini.'),
+            findsOneWidget);
         expect(find.text('Kembali ke Hari Ini'), findsOneWidget);
 
         await tester.tap(find.text('Kembali ke Hari Ini'));
@@ -414,7 +420,8 @@ void main() {
       'error state displays Coba Lagi button and retries on tap; stale cache displays offline banner',
       (tester) async {
         var shouldFail = true;
-        final service = _FakeScheduleService(({now, forceRefresh = false}) async {
+        final service =
+            _FakeScheduleService(({now, forceRefresh = false}) async {
           if (shouldFail) {
             throw Exception('Network timeout');
           }
@@ -539,7 +546,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
-        final constrainedFinder = find.byKey(const Key('schedule_max_width_container'));
+        final constrainedFinder =
+            find.byKey(const Key('schedule_max_width_container'));
         expect(constrainedFinder, findsOneWidget);
         expect(tester.getSize(constrainedFinder).width, lessThanOrEqualTo(960));
       },
@@ -665,7 +673,7 @@ void main() {
         expect(secondTopLeft.dx, greaterThan(firstTopLeft.dx));
         expect(secondTopLeft.dy, equals(firstTopLeft.dy));
 
-        // Both cards hide timeline rail
+        // Both grid cards hide the timeline rail (rail is single-column only).
         for (var i = 0; i < 2; i++) {
           final cardWidget = tester.widget<ScheduleTimelineCard>(cards.at(i));
           expect(cardWidget.showTimelineRail, isFalse);
@@ -758,7 +766,8 @@ void main() {
         expect(find.text('5'), findsOneWidget);
         expect(find.text('22'), findsNothing);
         expect(find.text('Shangri-La Frontier'), findsOneWidget);
-        expect(find.text('Tidak ada jadwal tayang pada hari ini.'), findsNothing);
+        expect(
+            find.text('Tidak ada jadwal tayang pada hari ini.'), findsNothing);
       },
     );
 
@@ -766,7 +775,8 @@ void main() {
       'refetches new week on AppLifecycleState.resumed when week rolled over in background',
       (tester) async {
         var currentNow = DateTime(2026, 11, 25, 23, 58);
-        final service = _FakeScheduleService(({now, forceRefresh = false}) async {
+        final service =
+            _FakeScheduleService(({now, forceRefresh = false}) async {
           final target = now ?? currentNow;
           final weekStart = ScheduleDateHelper.weekStartSunday(target);
           if (ScheduleDateHelper.dateKey(weekStart) == '2026-11-29') {
@@ -803,7 +813,8 @@ void main() {
         expect(find.text('Sousou no Frieren'), findsOneWidget);
 
         currentNow = DateTime(2026, 11, 29, 8, 0);
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        tester.binding
+            .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
         await tester.pumpAndSettle();
 
         expect(service.callCount, 2);
@@ -880,6 +891,162 @@ void main() {
         expect(
           find.text('Mode offline. Menampilkan jadwal tersimpan.'),
           findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'adding reminder without permission shows Izinkan dialog and re-asks on accept',
+      (tester) async {
+        final scheduler = FakeReminderNotificationScheduler(
+          enabled: false,
+          requestResult: true,
+        );
+        final repo = ReleaseNotificationRepository(
+          disablePersistence: true,
+          scheduler: scheduler,
+          clock: () => fixedNow,
+        );
+        await repo.init();
+        final service = _FakeScheduleService(
+          ({now, forceRefresh = false}) async => buildSampleWeekResult(),
+        );
+
+        await tester.pumpWidget(
+          wrapScreen(
+            ScheduleScreen(
+              scheduleService: service,
+              notificationRepository: repo,
+              nowProvider: () => fixedNow,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final cardBell = find
+            .descendant(
+              of: find.byType(ScheduleTimelineCard),
+              matching: find.byIcon(Icons.notifications_none_rounded),
+            )
+            .first;
+        await tester.tap(cardBell);
+        await tester.pumpAndSettle();
+
+        // Permission rationale appears; reminder not added yet.
+        expect(
+          find.byKey(const Key('notification_permission_dialog')),
+          findsOneWidget,
+        );
+        expect(repo.reminders, isEmpty);
+
+        await tester.tap(
+          find.byKey(const Key('notification_permission_allow_button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(scheduler.requestPermissionCalls, equals(1));
+        expect(repo.reminders.length, equals(1));
+        expect(scheduler.scheduledReminders.length, equals(1));
+        expect(
+          find.descendant(
+            of: find.byType(ScheduleTimelineCard),
+            matching: find.byIcon(Icons.notifications_active_rounded),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'declining permission dialog does not add reminder',
+      (tester) async {
+        final scheduler = FakeReminderNotificationScheduler(enabled: false);
+        final repo = ReleaseNotificationRepository(
+          disablePersistence: true,
+          scheduler: scheduler,
+          clock: () => fixedNow,
+        );
+        await repo.init();
+        final service = _FakeScheduleService(
+          ({now, forceRefresh = false}) async => buildSampleWeekResult(),
+        );
+
+        await tester.pumpWidget(
+          wrapScreen(
+            ScheduleScreen(
+              scheduleService: service,
+              notificationRepository: repo,
+              nowProvider: () => fixedNow,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final cardBell = find
+            .descendant(
+              of: find.byType(ScheduleTimelineCard),
+              matching: find.byIcon(Icons.notifications_none_rounded),
+            )
+            .first;
+        await tester.tap(cardBell);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('notification_permission_dialog')),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.byKey(const Key('notification_permission_deny_button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(repo.reminders, isEmpty);
+        expect(scheduler.scheduledReminders, isEmpty);
+        expect(
+          find.descendant(
+            of: find.byType(ScheduleTimelineCard),
+            matching: find.byIcon(Icons.notifications_active_rounded),
+          ),
+          findsNothing,
+        );
+        expect(repo.hasPromptedForPermission, isTrue);
+      },
+    );
+
+    testWidgets(
+      'header notifications button opens notifications screen',
+      (tester) async {
+        final repo = ReleaseNotificationRepository(
+          disablePersistence: true,
+          scheduler: FakeReminderNotificationScheduler(enabled: true),
+          clock: () => fixedNow,
+        );
+        await repo.init();
+        final service = _FakeScheduleService(
+          ({now, forceRefresh = false}) async => buildSampleWeekResult(),
+        );
+
+        await tester.pumpWidget(
+          wrapScreen(
+            ScheduleScreen(
+              scheduleService: service,
+              notificationRepository: repo,
+              nowProvider: () => fixedNow,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('schedule_notifications_button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Notifikasi'), findsWidgets);
+        expect(
+          find.byKey(const Key('notifications_empty_state')),
+          findsOneWidget,
         );
       },
     );

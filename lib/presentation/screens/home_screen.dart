@@ -7,12 +7,14 @@ import '../../data/services/anilist_api_client.dart';
 import '../../data/services/anime_api_client.dart';
 import '../../data/services/anime_stream_service.dart';
 import '../../data/services/my_list_repository.dart';
+import '../../data/services/release_notification_repository.dart';
 import '../../data/services/schedule_service.dart';
 import '../../data/services/user_profile_repository.dart';
 import '../widgets/continue_watching_strip.dart';
 import '../widgets/custom_bottom_nav.dart';
 import '../widgets/empty_continue_watching.dart';
 import '../widgets/home_header.dart';
+import '../widgets/notification_permission_dialog.dart';
 import '../widgets/completed_anime_section.dart';
 import '../widgets/movie_anime_section.dart';
 import '../widgets/playable_anime_section.dart';
@@ -22,6 +24,7 @@ import 'anime_detail_screen.dart';
 import 'anime_watch_screen.dart';
 import 'explore_screen.dart';
 import 'my_list_screen.dart';
+import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'schedule_screen.dart';
 
@@ -32,12 +35,19 @@ class HomeScreen extends StatefulWidget {
   final AnimeStreamService? streamService;
   final ScheduleService? scheduleService;
   final MyListRepository? myListRepository;
+  final ReleaseNotificationRepository? notificationRepository;
+
+  /// Shows the one-time notification permission rationale on first launch
+  /// (only enabled by the production splash flow).
+  final bool enableFirstLaunchNotificationPrompt;
 
   const HomeScreen({
     super.key,
     this.streamService,
     this.scheduleService,
     this.myListRepository,
+    this.notificationRepository,
+    this.enableFirstLaunchNotificationPrompt = false,
   });
 
   @override
@@ -50,6 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final ScheduleService _scheduleService;
   late final MyListRepository _myListRepo;
   late final UserProfileRepository _profileRepo;
+  late final ReleaseNotificationRepository _notificationRepo;
   List<AnimeItem> _spotlightItems = AnimeApiClient.cachedTrendingAnime;
   bool _isLoadingSpotlight = false;
   String? _spotlightError;
@@ -64,8 +75,20 @@ class _HomeScreenState extends State<HomeScreen> {
     _scheduleService = widget.scheduleService ?? ScheduleService();
     _myListRepo = widget.myListRepository ?? MyListRepository.instance;
     _profileRepo = UserProfileRepository.instance;
+    _notificationRepo =
+        widget.notificationRepository ?? ReleaseNotificationRepository.instance;
     _myListRepo.addListener(_onMyListChanged);
     _profileRepo.addListener(_onMyListChanged);
+    _notificationRepo.addListener(_onMyListChanged);
+    _notificationRepo.init().then((_) {
+      _notificationRepo.evaluateDueReminders();
+      _notificationRepo.refreshPermissionStatus();
+    });
+    if (widget.enableFirstLaunchNotificationPrompt) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _maybeShowFirstLaunchPermissionPrompt(),
+      );
+    }
     if (!_myListRepo.isInitialized && !_myListRepo.isLoading) {
       _myListRepo.init();
     }
@@ -79,7 +102,43 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _myListRepo.removeListener(_onMyListChanged);
     _profileRepo.removeListener(_onMyListChanged);
+    _notificationRepo.removeListener(_onMyListChanged);
     super.dispose();
+  }
+
+  Future<void> _maybeShowFirstLaunchPermissionPrompt() async {
+    await _notificationRepo.init();
+    if (!mounted || _notificationRepo.hasPromptedForPermission) return;
+    final alreadyGranted = await _notificationRepo.refreshPermissionStatus();
+    if (!mounted) return;
+    if (alreadyGranted) {
+      await _notificationRepo.markPermissionPromptSeen(granted: true);
+      return;
+    }
+    final accepted = await showNotificationPermissionDialog(context);
+    if (!mounted) return;
+    if (accepted) {
+      await _notificationRepo.requestPermission();
+    } else {
+      await _notificationRepo.markPermissionPromptSeen(granted: false);
+    }
+  }
+
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationsScreen(
+          notificationRepository: _notificationRepo,
+          onNotificationTap: (mediaId) {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AnimeDetailScreen(animeId: mediaId.toString()),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 
   void _onMyListChanged() {
@@ -212,20 +271,25 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, color: AppColors.textMuted, size: 32),
+              const Icon(Icons.error_outline_rounded,
+                  color: AppColors.textMuted, size: 32),
               const SizedBox(height: 8),
               Text(
                 _spotlightError!,
-                style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                style: AppTypography.bodySmall
+                    .copyWith(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: _loadSpotlight,
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.accentBlue),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
                 ),
-                child: Text('Coba Lagi', style: AppTypography.labelMedium.copyWith(color: AppColors.accentBlue)),
+                child: Text('Coba Lagi',
+                    style: AppTypography.labelMedium
+                        .copyWith(color: AppColors.accentBlue)),
               ),
             ],
           ),
@@ -276,7 +340,11 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            HomeHeader(username: _profileRepo.username),
+            HomeHeader(
+              username: _profileRepo.username,
+              showNotificationBadge: _notificationRepo.hasUnread,
+              onNotificationTap: _openNotifications,
+            ),
             const SizedBox(height: 8),
             _buildSpotlightSection(),
             const SizedBox(height: 20),
@@ -421,6 +489,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: _KeepAliveTab(
             child: ScheduleScreen(
               scheduleService: _scheduleService,
+              notificationRepository: _notificationRepo,
               onAnimeTap: _openAnimeDetail,
             ),
           ),

@@ -69,9 +69,18 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('NOVEMBER 2026'), findsOneWidget);
-        expect(find.text(ScheduleDateHelper.gmtOffsetLabel(today)), findsOneWidget);
+        expect(find.text(ScheduleDateHelper.gmtOffsetLabel(today)),
+            findsOneWidget);
 
-        const expectedLabels = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        const expectedLabels = [
+          'Min',
+          'Sen',
+          'Sel',
+          'Rab',
+          'Kam',
+          'Jum',
+          'Sab'
+        ];
         const expectedNumbers = ['22', '23', '24', '25', '26', '27', '28'];
 
         double previousDx = -1;
@@ -102,7 +111,8 @@ void main() {
             matching: find.byType(AnimatedContainer),
           ),
         );
-        final selectedDecoration = selectedContainer.decoration! as BoxDecoration;
+        final selectedDecoration =
+            selectedContainer.decoration! as BoxDecoration;
         expect(selectedDecoration.color, AppColors.accentBlue);
 
         // Inactive styling on Thursday (26)
@@ -112,7 +122,8 @@ void main() {
             matching: find.byType(AnimatedContainer),
           ),
         );
-        final inactiveDecoration = inactiveContainer.decoration! as BoxDecoration;
+        final inactiveDecoration =
+            inactiveContainer.decoration! as BoxDecoration;
         expect(inactiveDecoration.color, AppColors.surfaceCard);
 
         // Tap Thursday (26)
@@ -146,7 +157,6 @@ void main() {
                 now: today,
                 isReminded: false,
                 isLastInColumn: false,
-                showTimelineRail: true,
                 onTap: () => tapped = true,
               ),
             ),
@@ -157,7 +167,8 @@ void main() {
         expect(find.text('Sousou no Frieren'), findsOneWidget);
         expect(find.text('Episode 8'), findsOneWidget);
         expect(find.text('Tersedia'), findsOneWidget);
-        expect(find.text('06:28'), findsOneWidget);
+        // Rail time label was removed; the time lives in the status text.
+        expect(find.text('06:28'), findsNothing);
         expect(find.text('Baru rilis · 06:28'), findsOneWidget);
         expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
         expect(find.byIcon(Icons.notifications_none_rounded), findsNothing);
@@ -196,7 +207,6 @@ void main() {
                 now: today,
                 isReminded: false,
                 isLastInColumn: true,
-                showTimelineRail: true,
                 onTap: () => tapped = true,
               ),
             ),
@@ -241,7 +251,6 @@ void main() {
                 now: today,
                 isReminded: false,
                 isLastInColumn: false,
-                showTimelineRail: true,
                 onTap: () => cardTapped = true,
                 onReminderToggle: () => reminderToggled = true,
               ),
@@ -289,7 +298,6 @@ void main() {
                 now: today,
                 isReminded: true,
                 isLastInColumn: false,
-                showTimelineRail: true,
                 onTap: () {},
                 onReminderToggle: () => reminderToggled = true,
               ),
@@ -348,7 +356,6 @@ void main() {
                 now: today,
                 isReminded: false,
                 isLastInColumn: false,
-                showTimelineRail: true,
                 onTap: () {},
                 onReminderToggle: () {},
               ),
@@ -365,7 +372,36 @@ void main() {
     );
 
     testWidgets(
-      'hides left timeline rail when showTimelineRail is false',
+      'shows timeline rail time label when showTimelineRail is true (schedule)',
+      (tester) async {
+        final entry = buildEntry(
+          airingAt: DateTime(2026, 11, 25, 19, 30),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: Scaffold(
+              body: ScheduleTimelineCard(
+                entry: entry,
+                now: today,
+                isReminded: false,
+                isLastInColumn: true,
+                showTimelineRail: true,
+                onTap: () {},
+              ),
+            ),
+          ),
+        );
+
+        // Rail clock label is present alongside the status text.
+        expect(find.text('19:30'), findsOneWidget);
+        expect(find.text('Rilis 19:30 · Dalam 12j 30m'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'renders card without any timeline rail when showTimelineRail is false (notifications)',
       (tester) async {
         final entry = buildEntry(
           airingAt: DateTime(2026, 11, 25, 19, 30),
@@ -393,7 +429,7 @@ void main() {
     );
 
     testWidgets(
-      'displays clock time alongside delay status when showTimelineRail is false',
+      'displays clock time alongside delay status in the card (no rail)',
       (tester) async {
         final entry = buildEntry(
           airingAt: DateTime(2026, 11, 28, 17, 0),
@@ -410,7 +446,6 @@ void main() {
                 now: today,
                 isReminded: false,
                 isLastInColumn: true,
-                showTimelineRail: false,
                 onTap: () {},
               ),
             ),

@@ -17,14 +17,16 @@ class SplashLaunchScreen extends StatefulWidget {
 class _SplashLaunchScreenState extends State<SplashLaunchScreen> {
   VideoPlayerController? _controller;
   bool _navigated = false;
+  bool _isTestBinding = false;
   Timer? _fallbackTimer;
 
   @override
   void initState() {
     super.initState();
-    if (WidgetsBinding.instance.runtimeType
+    _isTestBinding = WidgetsBinding.instance.runtimeType
         .toString()
-        .contains('AutomatedTestWidgetsFlutterBinding')) {
+        .contains('AutomatedTestWidgetsFlutterBinding');
+    if (_isTestBinding) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _goHome());
       return;
     }
@@ -52,7 +54,8 @@ class _SplashLaunchScreenState extends State<SplashLaunchScreen> {
     final c = _controller;
     if (c == null || !c.value.isInitialized) return;
     if (c.value.duration > Duration.zero &&
-        c.value.position >= c.value.duration - const Duration(milliseconds: 120)) {
+        c.value.position >=
+            c.value.duration - const Duration(milliseconds: 120)) {
       _goHome();
     }
   }
@@ -63,7 +66,9 @@ class _SplashLaunchScreenState extends State<SplashLaunchScreen> {
     _fallbackTimer?.cancel();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const HomeScreen(),
+        pageBuilder: (_, __, ___) => HomeScreen(
+          enableFirstLaunchNotificationPrompt: !_isTestBinding,
+        ),
         transitionDuration: const Duration(milliseconds: 250),
         transitionsBuilder: (_, animation, __, child) =>
             FadeTransition(opacity: animation, child: child),
@@ -91,7 +96,8 @@ class _SplashLaunchScreenState extends State<SplashLaunchScreen> {
                   fit: BoxFit.cover,
                   child: SizedBox(
                     width: c.value.size.width > 0 ? c.value.size.width : 1080,
-                    height: c.value.size.height > 0 ? c.value.size.height : 1920,
+                    height:
+                        c.value.size.height > 0 ? c.value.size.height : 1920,
                     child: VideoPlayer(c),
                   ),
                 ),
@@ -105,4 +111,3 @@ class _SplashLaunchScreenState extends State<SplashLaunchScreen> {
     );
   }
 }
-

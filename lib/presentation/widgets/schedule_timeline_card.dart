@@ -4,12 +4,16 @@ import '../../core/theme/app_typography.dart';
 import '../../data/models/schedule_entry.dart';
 import 'anime_image_placeholder.dart';
 
-/// Timeline entry card displaying anime release time, poster, status, and action.
+/// Schedule entry card displaying poster, title, episode, status, and action.
 class ScheduleTimelineCard extends StatelessWidget {
   final ScheduleEntry entry;
   final DateTime now;
   final bool isReminded;
   final bool isLastInColumn;
+
+  /// Shows the left time rail (clock label, dot, and connecting line).
+  /// Used on the schedule screen's single-column timeline; the
+  /// notifications screen and the wide grid layout pass `false`.
   final bool showTimelineRail;
   final VoidCallback onTap;
   final VoidCallback? onReminderToggle;
@@ -20,7 +24,7 @@ class ScheduleTimelineCard extends StatelessWidget {
     required this.now,
     this.isReminded = false,
     this.isLastInColumn = false,
-    this.showTimelineRail = true,
+    this.showTimelineRail = false,
     required this.onTap,
     this.onReminderToggle,
   });
@@ -65,10 +69,10 @@ class ScheduleTimelineCard extends StatelessWidget {
 
   Widget _buildCard(ScheduleReleaseStatus status, String statusText) {
     final statusTextColor = _statusTextColor(status);
-    final episodeLabel = entry.format.isNotEmpty &&
-            entry.format.toUpperCase() != 'TV'
-        ? 'Episode ${entry.episodeNumber} · ${entry.format}'
-        : 'Episode ${entry.episodeNumber}';
+    final episodeLabel =
+        entry.format.isNotEmpty && entry.format.toUpperCase() != 'TV'
+            ? 'Episode ${entry.episodeNumber} · ${entry.format}'
+            : 'Episode ${entry.episodeNumber}';
 
     return Semantics(
       button: true,
@@ -124,8 +128,8 @@ class ScheduleTimelineCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color:
-                                    AppColors.accentBlue.withValues(alpha: 0.16),
+                                color: AppColors.accentBlue
+                                    .withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
                                   color: AppColors.accentBlue
@@ -223,9 +227,8 @@ class ScheduleTimelineCard extends StatelessWidget {
       final hasVideo = entry.hasVideoAvailable;
       return Semantics(
         button: true,
-        label: hasVideo
-            ? 'Tonton ${entry.title}'
-            : 'Lihat detail ${entry.title}',
+        label:
+            hasVideo ? 'Tonton ${entry.title}' : 'Lihat detail ${entry.title}',
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -281,9 +284,8 @@ class ScheduleTimelineCard extends StatelessWidget {
                     ? Icons.notifications_active_rounded
                     : Icons.notifications_none_rounded,
                 size: 22,
-                color: isReminded
-                    ? AppColors.accentBlue
-                    : AppColors.textSecondary,
+                color:
+                    isReminded ? AppColors.accentBlue : AppColors.textSecondary,
               ),
             ),
           ),
