@@ -99,7 +99,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   void _onScroll() {
     if (_scrollController.hasClients &&
-        _scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 250) {
+        _scrollController.position.pixels >=
+            _scrollController.position.maxScrollExtent - 250) {
       _loadMore();
     }
   }
@@ -127,6 +128,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return pool.values.toList();
   }
 
+  /// Clears any active search query (text field, pending debounce, and
+  /// in-flight remote results) so switching filter/genre starts clean.
+  void _clearSearch() {
+    _debounceTimer?.cancel();
+    _searchRequestId++;
+    if (_searchController.text.isNotEmpty) {
+      _searchController.clear();
+    }
+  }
+
   void _onSearchChanged(String val) {
     final query = val.trim();
     if (query.isEmpty) {
@@ -136,9 +147,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
 
     // 1. Instant local match across all in-memory anime (letters, words, initials)
-    final localMatches = _allKnownAnime
-        .where((item) => item.matchesSearch(query))
-        .toList();
+    final localMatches =
+        _allKnownAnime.where((item) => item.matchesSearch(query)).toList();
 
     setState(() {
       _animeList = localMatches;
@@ -176,7 +186,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
       _cachedSearchResults.addAll(remoteList);
 
       // Merge: preserve local matches at the top, append new remote items without duplicates
-      final existingTitles = _animeList.map((a) => a.title.toLowerCase()).toSet();
+      final existingTitles =
+          _animeList.map((a) => a.title.toLowerCase()).toSet();
       final existingIds = _animeList.map((a) => a.id).toSet();
       final newItems = remoteList
           .where((a) =>
@@ -265,7 +276,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
           });
         } else {
           final existingIds = _animeList.map((a) => a.id).toSet();
-          final uniqueNew = nextBatch.where((a) => !existingIds.contains(a.id)).toList();
+          final uniqueNew =
+              nextBatch.where((a) => !existingIds.contains(a.id)).toList();
           setState(() {
             _animeList.addAll(uniqueNew);
             _isLoadingMore = false;
@@ -282,7 +294,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
   }
 
+  bool get _isSearching => _searchController.text.trim().isNotEmpty;
+
   String get _sectionTitle {
+    if (_isSearching) {
+      return 'Hasil Pencarian';
+    }
     if (_selectedGenre != 'Semua') {
       return 'Genre: $_selectedGenre';
     }
@@ -451,7 +468,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: _filterTabs.map((tab) {
-          final isSelected = _selectedFilter == tab['key'] && _selectedGenre == 'Semua';
+          final isSelected =
+              _selectedFilter == tab['key'] && _selectedGenre == 'Semua';
           return Padding(
             padding: const EdgeInsets.only(right: 8.0),
             child: Semantics(
@@ -460,6 +478,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               label: tab['label'],
               child: InkWell(
                 onTap: () {
+                  _clearSearch();
                   setState(() {
                     _selectedFilter = tab['key']!;
                     _selectedGenre = 'Semua';
@@ -469,20 +488,27 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 borderRadius: BorderRadius.circular(20),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.accentBlue : AppColors.surfaceCard,
+                    color: isSelected
+                        ? AppColors.accentBlue
+                        : AppColors.surfaceCard,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isSelected ? AppColors.accentBlue : AppColors.borderSubtle,
+                      color: isSelected
+                          ? AppColors.accentBlue
+                          : AppColors.borderSubtle,
                       width: 1.0,
                     ),
                   ),
                   child: Text(
                     tab['label']!,
                     style: AppTypography.labelMedium.copyWith(
-                      color: isSelected ? Colors.white : AppColors.textSecondary,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                      color:
+                          isSelected ? Colors.white : AppColors.textSecondary,
+                      fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.w500,
                     ),
                   ),
                 ),
@@ -521,6 +547,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   label: genre,
                   child: InkWell(
                     onTap: () {
+                      _clearSearch();
                       setState(() {
                         _selectedGenre = genre;
                       });
@@ -529,22 +556,28 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     borderRadius: BorderRadius.circular(16),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
                         color: isSelected
                             ? AppColors.accentBlue.withValues(alpha: 0.15)
                             : AppColors.surfaceCard,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: isSelected ? AppColors.accentBlue : AppColors.borderSubtle,
+                          color: isSelected
+                              ? AppColors.accentBlue
+                              : AppColors.borderSubtle,
                           width: 1.0,
                         ),
                       ),
                       child: Text(
                         genre,
                         style: AppTypography.labelSmall.copyWith(
-                          color: isSelected ? AppColors.accentBlue : AppColors.textSecondary,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected
+                              ? AppColors.accentBlue
+                              : AppColors.textSecondary,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
                     ),
@@ -559,12 +592,30 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _buildSectionHeader() {
-    return Text(
-      _sectionTitle,
-      style: AppTypography.titleMedium.copyWith(
-        color: AppColors.textPrimary,
-        fontWeight: FontWeight.bold,
-      ),
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            _sectionTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.titleMedium.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        if (_isSearching && !_isLoading) ...[
+          const SizedBox(width: 8),
+          Text(
+            '· ${_animeList.length} hasil',
+            key: const Key('explore_search_result_count'),
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textMuted,
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -592,9 +643,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 onPressed: () => _fetchCatalog(),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.accentBlue),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
                 ),
-                child: Text('Coba Lagi', style: AppTypography.labelMedium.copyWith(color: AppColors.accentBlue)),
+                child: Text('Coba Lagi',
+                    style: AppTypography.labelMedium
+                        .copyWith(color: AppColors.accentBlue)),
               ),
             ],
           ),
@@ -675,7 +729,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 child: Container(
                   decoration: const BoxDecoration(
                     color: AppColors.surfaceElevated,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(12)),
                   ),
                 ),
               ),
@@ -711,4 +766,3 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 }
-
