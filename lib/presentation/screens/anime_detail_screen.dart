@@ -10,6 +10,7 @@ import '../../data/services/my_list_repository.dart';
 import '../../data/services/user_profile_repository.dart';
 import '../widgets/anime_characters_section.dart';
 import '../widgets/anime_image_placeholder.dart';
+import '../widgets/episode_progress_border.dart';
 import '../widgets/official_streaming_actions.dart';
 import 'anime_watch_screen.dart';
 
@@ -20,6 +21,7 @@ class AnimeDetailScreen extends StatefulWidget {
   final void Function(EpisodeItem episode)? onEpisodeTap;
   final AnimeStreamService? service;
   final MyListRepository? myListRepository;
+  final UserProfileRepository? profileRepository;
 
   const AnimeDetailScreen({
     super.key,
@@ -28,6 +30,7 @@ class AnimeDetailScreen extends StatefulWidget {
     this.onEpisodeTap,
     this.service,
     this.myListRepository,
+    this.profileRepository,
   });
 
   @override
@@ -37,6 +40,7 @@ class AnimeDetailScreen extends StatefulWidget {
 class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
   late final AnimeStreamService _service;
   late final MyListRepository _myListRepo;
+  late final UserProfileRepository _profileRepo;
   late Future<AnimeDetail> _detailFuture;
 
   @override
@@ -44,9 +48,14 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
     super.initState();
     _service = widget.service ?? const AnimeStreamService();
     _myListRepo = widget.myListRepository ?? MyListRepository.instance;
+    _profileRepo = widget.profileRepository ?? UserProfileRepository.instance;
     _myListRepo.addListener(_onMyListChanged);
+    _profileRepo.addListener(_onMyListChanged);
     if (!_myListRepo.isInitialized && !_myListRepo.isLoading) {
       _myListRepo.init();
+    }
+    if (!_profileRepo.isInitialized) {
+      _profileRepo.init();
     }
     _detailFuture = _service.getAnimeDetail(widget.animeId);
   }
@@ -54,6 +63,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
   @override
   void dispose() {
     _myListRepo.removeListener(_onMyListChanged);
+    _profileRepo.removeListener(_onMyListChanged);
     super.dispose();
   }
 
@@ -61,6 +71,18 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
     if (mounted) {
       setState(() {});
     }
+  }
+
+  String _formatPosition(Duration position) {
+    final totalSeconds = position.inSeconds;
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    final ss = seconds.toString().padLeft(2, '0');
+    if (hours > 0) {
+      return '$hours:${minutes.toString().padLeft(2, '0')}:$ss';
+    }
+    return '${minutes.toString().padLeft(2, '0')}:$ss';
   }
 
   bool _isSaved(AnimeDetail? detail) {
@@ -856,86 +878,170 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
             separatorBuilder: (context, index) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final episode = episodes[index];
-              return InkWell(
-                onTap: () {
-                  _openWatchScreen(detail, episode);
-                },
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.borderSubtle),
-                  ),
-                  child: Row(
-                    children: [
-                      // Episode number pill
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceElevated,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.borderSubtle),
-                        ),
-                        child: Center(
-                          child: Text(
-                            '${episode.episodeNumber}',
-                            style: AppTypography.labelMedium.copyWith(
-                              color: AppColors.accentBlue,
-                              fontWeight: FontWeight.bold,
+              final progress = _profileRepo.getEpisodeProgressFraction(
+                detail.id,
+                episode.episodeNumber,
+                aniListId: detail.aniListId,
+                title: detail.title,
+              );
+              final hasProgress = progress > 0;
+              final savedPosition = hasProgress
+                  ? _profileRepo.getSavedPosition(
+                      detail.id,
+                      episode.episodeNumber,
+                      aniListId: detail.aniListId,
+                      title: detail.title,
+                    )
+                  : null;
+              return EpisodeProgressBorder(
+                key: Key('detail_episode_progress_${episode.episodeNumber}'),
+                progress: progress,
+                borderRadius: 10,
+                strokeWidth: 2.2,
+                child: InkWell(
+                  onTap: () {
+                    _openWatchScreen(detail, episode);
+                  },
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: hasProgress
+                          ? AppColors.surfaceElevated
+                          : AppColors.surfaceCard,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: hasProgress
+                            ? AppColors.accentBlue
+                            : AppColors.borderSubtle,
+                        width: hasProgress ? 1.5 : 1.0,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        // Episode number pill
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: hasProgress
+                                ? AppColors.accentBlue.withValues(alpha: 0.15)
+                                : AppColors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: hasProgress
+                                  ? AppColors.accentBlue
+                                  : AppColors.borderSubtle,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '${episode.episodeNumber}',
+                              style: AppTypography.labelMedium.copyWith(
+                                color: AppColors.accentBlue,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
+                        const SizedBox(width: 12),
 
-                      // Title & Date
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              episode.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.titleSmall.copyWith(
-                                color: AppColors.textPrimary,
-                                fontWeight: FontWeight.w600,
+                        // Title & Date
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                episode.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.titleSmall.copyWith(
+                                  color: hasProgress
+                                      ? AppColors.accentBlue
+                                      : AppColors.textPrimary,
+                                  fontWeight: hasProgress
+                                      ? FontWeight.bold
+                                      : FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Rilis: ${episode.releaseDate}',
-                              style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.textMuted,
-                                fontSize: 11,
+                              const SizedBox(height: 2),
+                              Text(
+                                'Rilis: ${episode.releaseDate}',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.textMuted,
+                                  fontSize: 11,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-
-                      // Play icon button
-                      Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: AppColors.accentBlue.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.play_arrow_rounded,
-                            color: AppColors.accentBlue,
-                            size: 18,
+                              if (savedPosition != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Terakhir ditonton ${_formatPosition(savedPosition)}',
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.accentBlue,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+
+                        // Diputar badge for watched episodes, play icon otherwise
+                        if (hasProgress)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color:
+                                  AppColors.accentBlue.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color:
+                                    AppColors.accentBlue.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.volume_up_rounded,
+                                  color: AppColors.accentBlue,
+                                  size: 14,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Diputar',
+                                  style: AppTypography.labelSmall.copyWith(
+                                    color: AppColors.accentBlue,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color:
+                                  AppColors.accentBlue.withValues(alpha: 0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Center(
+                              child: Icon(
+                                Icons.play_arrow_rounded,
+                                color: AppColors.accentBlue,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               );
