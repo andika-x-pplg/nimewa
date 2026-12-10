@@ -53,7 +53,9 @@ void main() {
       );
 
   group('ProfileScreen', () {
-    testWidgets('edits username and updates initial avatar, stats, and watch history resume', (tester) async {
+    testWidgets(
+        'edits username and updates initial avatar, stats, and watch history resume',
+        (tester) async {
       final profileRepo = UserProfileRepository(disablePersistence: true);
       final myListRepo = MyListRepository(disablePersistence: true);
       await profileRepo.init();
@@ -85,7 +87,9 @@ void main() {
       expect(find.text('D'), findsOneWidget);
       expect(find.text('dikzzz'), findsOneWidget);
       expect(find.text('EXP'), findsOneWidget);
-      expect(find.text('Bulan'), findsOneWidget);
+      // Membership duration uses the largest floored unit: a brand-new
+      // profile shows seconds, not a forced minimum of 1 month.
+      expect(find.text('Detik'), findsOneWidget);
       expect(find.text('Total Anime'), findsOneWidget);
 
       // Edit name -> 'Rina' updates initial to 'R'
@@ -112,7 +116,9 @@ void main() {
       expect(watchWidget.initialPosition, equals(const Duration(seconds: 125)));
     });
 
-    testWidgets('long-pressing history card shows Simpan ke My List, Buang dari My List, and Hapus dari Histori', (tester) async {
+    testWidgets(
+        'long-pressing history card shows Simpan ke My List, Buang dari My List, and Hapus dari Histori',
+        (tester) async {
       final profileRepo = UserProfileRepository(disablePersistence: true);
       final myListRepo = MyListRepository(disablePersistence: true);
       await profileRepo.init();
@@ -146,7 +152,8 @@ void main() {
 
       await tester.tap(find.text('Simpan ke My List'));
       await tester.pumpAndSettle();
-      expect(myListRepo.contains('154587', aniListId: 154587, title: 'Frieren'), isTrue);
+      expect(myListRepo.contains('154587', aniListId: 154587, title: 'Frieren'),
+          isTrue);
 
       // Long-press again -> Buang dari My List
       await tester.longPress(find.text('Frieren'));
@@ -155,7 +162,8 @@ void main() {
 
       await tester.tap(find.text('Buang dari My List'));
       await tester.pumpAndSettle();
-      expect(myListRepo.contains('154587', aniListId: 154587, title: 'Frieren'), isFalse);
+      expect(myListRepo.contains('154587', aniListId: 154587, title: 'Frieren'),
+          isFalse);
 
       // Long-press again -> Hapus dari Histori
       await tester.longPress(find.text('Frieren'));
@@ -165,7 +173,9 @@ void main() {
       expect(profileRepo.watchHistory, isEmpty);
     });
 
-    testWidgets('tapping EXP opens RankListScreen and tapping Total Anime opens WatchedAnimeListScreen', (tester) async {
+    testWidgets(
+        'tapping EXP opens RankListScreen and tapping Total Anime opens WatchedAnimeListScreen',
+        (tester) async {
       final profileRepo = UserProfileRepository(disablePersistence: true);
       final myListRepo = MyListRepository(disablePersistence: true);
       await profileRepo.init();
@@ -216,4 +226,3 @@ void main() {
     });
   });
 }
-

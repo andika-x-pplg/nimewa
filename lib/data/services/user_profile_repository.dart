@@ -54,9 +54,38 @@ class UserProfileRepository extends ChangeNotifier {
   int get monthsActive {
     final start = joinedAt;
     final now = _clock();
-    final diffMonths =
-        (now.year - start.year) * 12 + (now.month - start.month);
+    final diffMonths = (now.year - start.year) * 12 + (now.month - start.month);
     return diffMonths < 1 ? 1 : diffMonths;
+  }
+
+  /// How long the user has been on Nimeva, expressed in the single largest
+  /// unit (floored): 1 second -> `1 Detik`, 24 hours -> `1 Hari`,
+  /// 1 day 10 hours -> still `1 Hari` (becomes `2 Hari` only at 48 hours).
+  Duration get membershipDuration {
+    final diff = _clock().difference(joinedAt);
+    return diff.isNegative ? Duration.zero : diff;
+  }
+
+  /// Numeric part of [membershipDuration] in its largest unit.
+  int get membershipValue {
+    final diff = membershipDuration;
+    if (diff.inDays >= 365) return diff.inDays ~/ 365;
+    if (diff.inDays >= 30) return diff.inDays ~/ 30;
+    if (diff.inDays >= 1) return diff.inDays;
+    if (diff.inHours >= 1) return diff.inHours;
+    if (diff.inMinutes >= 1) return diff.inMinutes;
+    return diff.inSeconds < 1 ? 1 : diff.inSeconds;
+  }
+
+  /// Unit label matching [membershipValue].
+  String get membershipUnit {
+    final diff = membershipDuration;
+    if (diff.inDays >= 365) return 'Tahun';
+    if (diff.inDays >= 30) return 'Bulan';
+    if (diff.inDays >= 1) return 'Hari';
+    if (diff.inHours >= 1) return 'Jam';
+    if (diff.inMinutes >= 1) return 'Menit';
+    return 'Detik';
   }
 
   /// Watch history sorted by most recently watched first.
@@ -291,4 +320,3 @@ class UserProfileRepository extends ChangeNotifier {
     await _persist();
   }
 }
-

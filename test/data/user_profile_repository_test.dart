@@ -46,7 +46,9 @@ void main() {
       expect(repo.initial, equals('B'));
     });
 
-    test('records watch history with exact position and formats MM:SS / HH:MM:SS', () async {
+    test(
+        'records watch history with exact position and formats MM:SS / HH:MM:SS',
+        () async {
       final repo = UserProfileRepository(disablePersistence: true);
       await repo.init();
       final detail = makeDetail();
@@ -63,17 +65,58 @@ void main() {
       final entry = repo.watchHistory.first;
       expect(entry.formattedPosition, equals('1:02:05'));
       expect(
-        repo.getSavedPosition(detail.id, 3, aniListId: 154587, title: detail.title),
+        repo.getSavedPosition(detail.id, 3,
+            aniListId: 154587, title: detail.title),
         equals(const Duration(seconds: 3725)),
       );
       expect(
-        repo.getSavedPosition(detail.id, 2, aniListId: 154587, title: detail.title),
+        repo.getSavedPosition(detail.id, 2,
+            aniListId: 154587, title: detail.title),
         isNull,
       );
     });
 
+    test('membership duration uses largest floored unit', () async {
+      var now = DateTime(2026, 1, 1, 0, 0, 0);
+      final repo = UserProfileRepository(
+        disablePersistence: true,
+        clock: () => now,
+      );
+      await repo.init();
+
+      void expectMembership(int value, String unit) {
+        expect(repo.membershipValue, equals(value), reason: 'at $now');
+        expect(repo.membershipUnit, equals(unit), reason: 'at $now');
+      }
+
+      now = now.add(const Duration(seconds: 1));
+      expectMembership(1, 'Detik');
+
+      now = now.add(const Duration(seconds: 89)); // 90s total
+      expectMembership(1, 'Menit');
+
+      now = now.add(const Duration(minutes: 89)); // 90m total
+      expectMembership(1, 'Jam');
+
+      now = now.add(const Duration(hours: 22, minutes: 30)); // 24h total
+      expectMembership(1, 'Hari');
+
+      now = now.add(const Duration(hours: 10)); // 1d 10h total
+      expectMembership(1, 'Hari');
+
+      now = now.add(const Duration(hours: 14)); // 48h total
+      expectMembership(2, 'Hari');
+
+      now = now.add(const Duration(days: 63)); // 65d total
+      expectMembership(2, 'Bulan');
+
+      now = now.add(const Duration(days: 735)); // 800d total
+      expectMembership(2, 'Tahun');
+    });
+
     test('persists profile and watch history to JSON and reloads', () async {
-      final tempDir = await Directory.systemTemp.createTemp('nimeva_profile_test_');
+      final tempDir =
+          await Directory.systemTemp.createTemp('nimeva_profile_test_');
       addTearDown(() => tempDir.deleteSync(recursive: true));
       final file = File('${tempDir.path}/profile.json');
 
@@ -97,4 +140,3 @@ void main() {
     });
   });
 }
-

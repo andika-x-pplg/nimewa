@@ -160,11 +160,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         title: Text(
           'Hapus Histori Tonton?',
-          style: AppTypography.titleLarge.copyWith(color: AppColors.textPrimary),
+          style:
+              AppTypography.titleLarge.copyWith(color: AppColors.textPrimary),
         ),
         content: Text(
           'Semua riwayat episode dan posisi detik tontonan akan dihapus.',
-          style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+          style:
+              AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -326,7 +328,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             },
           ),
           _buildVerticalDivider(),
-          _buildStatItem('${_profileRepo.monthsActive}', 'Bulan'),
+          _buildStatItem(
+            '${_profileRepo.membershipValue}',
+            _profileRepo.membershipUnit,
+          ),
           _buildVerticalDivider(),
           _buildStatItem(
             '${_totalWatchedAnime()}',
@@ -560,7 +565,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   width: 56,
                   height: 76,
                   child: entry.posterUrl.trim().isEmpty
-                      ? AnimeImagePlaceholder(title: entry.title, showTitle: false)
+                      ? AnimeImagePlaceholder(
+                          title: entry.title, showTitle: false)
                       : Image.network(
                           entry.posterUrl,
                           fit: BoxFit.cover,
@@ -618,7 +624,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onPressed: () => _resumeHistoryEntry(entry),
                   tooltip: 'Lanjutkan menonton',
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.accentBlue.withValues(alpha: 0.16),
+                    backgroundColor:
+                        AppColors.accentBlue.withValues(alpha: 0.16),
                     foregroundColor: AppColors.accentBlue,
                   ),
                   icon: const Icon(Icons.play_arrow_rounded),
@@ -797,4 +804,3 @@ class _EditUsernameDialogState extends State<_EditUsernameDialog> {
     );
   }
 }
-
