@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:async';
+import 'dart:ui';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/theme/app_colors.dart';
@@ -10,6 +12,7 @@ import '../../data/services/anime_stream_resolver.dart';
 import '../../data/services/download_repository.dart';
 import '../../data/services/my_list_repository.dart';
 import '../../data/services/user_profile_repository.dart';
+import '../widgets/anime_characters_section.dart';
 import '../widgets/episode_progress_border.dart';
 
 /// Screen for watching anime video streams with interactive video controls,
@@ -45,7 +48,8 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
   late EpisodeItem _currentEpisode;
   bool _isPlaying = true;
   Duration _currentPosition = Duration.zero;
-  final Duration _totalDuration = const Duration(minutes: 24); // 1440 seconds default
+  final Duration _totalDuration =
+      const Duration(minutes: 24); // 1440 seconds default
   late String _selectedServer;
   bool _isControlsVisible = true;
   bool _isFullscreen = false;
@@ -63,6 +67,14 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
   String? _preloadedUrl;
   bool _isVideoInitialized = false;
   bool _isVideoBuffering = false;
+  double _playbackSpeed = 1.0;
+  bool _isPressingForSpeed = false;
+  bool _wasBuffering = false;
+  Timer? _holdSpeedTimer;
+  int? _holdSpeedPointer;
+  Timer? _seekGestureTimer;
+  int _tapCount = 0;
+  Offset? _firstTapPosition;
   int _lastExpPositionSeconds = 0;
 
   MyListRepository get _myListRepo =>
@@ -98,9 +110,10 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
   void _saveWatchHistory({EpisodeItem? episode}) {
     if (!widget.anime.hasVideoAvailable) return;
     final ep = episode ?? _currentEpisode;
-    final dur = (_videoController != null && _videoController!.value.isInitialized)
-        ? _videoController!.value.duration.inSeconds
-        : _totalDuration.inSeconds;
+    final dur =
+        (_videoController != null && _videoController!.value.isInitialized)
+            ? _videoController!.value.duration.inSeconds
+            : _totalDuration.inSeconds;
     _profileRepo.recordWatchHistory(
       detail: widget.anime,
       episodeNumber: ep.episodeNumber,
@@ -117,6 +130,7 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
     _saveWatchHistory();
+    _holdSpeedTimer?.cancel();
     _videoController?.removeListener(_videoListener);
     _videoController?.dispose();
     _preloadedController?.dispose();
@@ -165,6 +179,9 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
       url = _getStreamUrlForServer('Server 1 (Fast HD)', _currentEpisode);
     }
 
+    // Loading a new stream cancels any hold-to-speed boost so playback
+    // resumes at normal speed instead of inheriting the boost.
+    _resetHoldSpeedBoost();
     if (mounted) {
       setState(() {
         _isVideoInitialized = false;
@@ -198,15 +215,18 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
         await controller.initialize();
       }
       controller.addListener(_videoListener);
+      await controller.setPlaybackSpeed(_effectivePlaybackSpeed);
       if (savedPosition > Duration.zero &&
           savedPosition < controller.value.duration) {
-        controller.seekTo(savedPosition).then((_) {
+        controller.seekTo(savedPosition).then((_) async {
           if (mounted && _videoController == controller) {
-            controller.play();
+            await controller.play();
+            await _applyEffectiveSpeed(controller);
           }
         });
       } else {
         await controller.play();
+        await _applyEffectiveSpeed(controller);
       }
       if (mounted) {
         setState(() {
@@ -224,7 +244,8 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
           .toList();
 
       for (final fallbackServer in candidateServers) {
-        final fallbackUrl = _getStreamUrlForServer(fallbackServer, _currentEpisode);
+        final fallbackUrl =
+            _getStreamUrlForServer(fallbackServer, _currentEpisode);
         if (fallbackUrl.isNotEmpty && fallbackUrl != url) {
           try {
             final fallbackController = VideoPlayerController.networkUrl(
@@ -233,11 +254,14 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
             );
             _videoController = fallbackController;
             await fallbackController.initialize();
-            if (savedPosition > Duration.zero && savedPosition < fallbackController.value.duration) {
+            if (savedPosition > Duration.zero &&
+                savedPosition < fallbackController.value.duration) {
               await fallbackController.seekTo(savedPosition);
             }
             fallbackController.addListener(_videoListener);
+            await fallbackController.setPlaybackSpeed(_effectivePlaybackSpeed);
             await fallbackController.play();
+            await _applyEffectiveSpeed(fallbackController);
             if (mounted) {
               setState(() {
                 _isVideoInitialized = true;
@@ -278,6 +302,18 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
     } else if (posSeconds < _lastExpPositionSeconds) {
       _lastExpPositionSeconds = posSeconds;
     }
+    // When buffering starts, cancel the hold-to-speed boost so playback
+    // resumes at normal speed. When buffering ends and playback resumes on
+    // its own, re-apply the effective speed: a restore issued while
+    // buffering may have been dropped by the platform (speed changes are
+    // not pushed to the native player while not playing).
+    final wasBuffering = _wasBuffering;
+    final nowBuffering = value.isBuffering;
+    if (!wasBuffering && nowBuffering) {
+      _resetHoldSpeedBoost();
+    }
+    _wasBuffering = nowBuffering;
+    final resumedPlaying = wasBuffering && !nowBuffering && value.isPlaying;
     setState(() {
       if (value.position > Duration.zero) {
         _currentPosition = value.position;
@@ -285,6 +321,9 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
       _isPlaying = value.isPlaying;
       _isVideoBuffering = value.isBuffering;
     });
+    if (resumedPlaying && _videoController != null) {
+      _applyEffectiveSpeed(_videoController!);
+    }
   }
 
   bool _isServerAvailable(String server) {
@@ -311,13 +350,15 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
   }
 
   int get _currentEpisodeIndex {
-    final idx = widget.anime.episodes.indexWhere((ep) => ep.id == _currentEpisode.id);
+    final idx =
+        widget.anime.episodes.indexWhere((ep) => ep.id == _currentEpisode.id);
     return idx != -1 ? idx : 0;
   }
 
   bool get _hasPreviousEpisode => _currentEpisodeIndex > 0;
   bool get _hasNextEpisode =>
-      widget.anime.episodes.isNotEmpty && _currentEpisodeIndex < widget.anime.episodes.length - 1;
+      widget.anime.episodes.isNotEmpty &&
+      _currentEpisodeIndex < widget.anime.episodes.length - 1;
 
   void _selectEpisode(EpisodeItem episode) {
     _saveWatchHistory();
@@ -431,6 +472,14 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
 
   void _toggleFullscreen() {
     final next = !_isFullscreen;
+    if (!next) {
+      _holdSpeedTimer?.cancel();
+      _holdSpeedTimer = null;
+      _holdSpeedPointer = null;
+      if (_isPressingForSpeed) {
+        _setTemporarySpeed(false);
+      }
+    }
     setState(() {
       _isFullscreen = next;
       if (!next) {
@@ -474,12 +523,19 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
                   _buildVideoPlayerContainer(isExpanded: false),
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildEpisodeInfo(),
                           const SizedBox(height: 16),
+                          if (widget.anime.characters.isNotEmpty) ...[
+                            AnimeCharactersSection(
+                              characters: widget.anime.characters,
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                           _buildServerSelector(),
                           const SizedBox(height: 16),
                           _buildSynopsisSection(),
@@ -503,143 +559,204 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
       key: const Key('video_player_gesture_detector'),
       behavior: HitTestBehavior.opaque,
       onTap: _toggleControlsVisibility,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Video layer (real video or fallback thumbnail while loading)
-          if (_isVideoInitialized && _videoController != null)
-            (_isFullscreen && _isStretchFill)
-                ? SizedBox.expand(
-                    child: FittedBox(
-                      fit: BoxFit.cover,
-                      clipBehavior: Clip.hardEdge,
-                      child: SizedBox(
-                        width: _videoController!.value.size.width > 0
-                            ? _videoController!.value.size.width
-                            : 1920,
-                        height: _videoController!.value.size.height > 0
-                            ? _videoController!.value.size.height
-                            : 1080,
+      onDoubleTapDown: (details) => _firstTapPosition = details.localPosition,
+      onDoubleTap: () {
+        final box = context.findRenderObject() as RenderBox?;
+        final width = box?.size.width ?? 0;
+        final forward = (_firstTapPosition?.dx ?? width / 2) >= width / 2;
+        _seekBy(forward ? 10 : -10);
+      },
+      // Hold-to-speed is handled solely by the Listener below (300ms timer)
+      // so a late GestureDetector long-press cannot re-activate the boost
+      // after it was reset by a buffering/loading transition.
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: _onHoldPointerDown,
+        onPointerUp: (event) => _onHoldPointerEnd(event.pointer),
+        onPointerCancel: (event) => _onHoldPointerEnd(event.pointer),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Video layer (real video or fallback thumbnail while loading)
+            if (_isVideoInitialized && _videoController != null)
+              (_isFullscreen && _isStretchFill)
+                  ? SizedBox.expand(
+                      child: FittedBox(
+                        fit: BoxFit.cover,
+                        clipBehavior: Clip.hardEdge,
+                        child: SizedBox(
+                          width: _videoController!.value.size.width > 0
+                              ? _videoController!.value.size.width
+                              : 1920,
+                          height: _videoController!.value.size.height > 0
+                              ? _videoController!.value.size.height
+                              : 1080,
+                          child: VideoPlayer(_videoController!),
+                        ),
+                      ),
+                    )
+                  : Center(
+                      child: AspectRatio(
+                        aspectRatio: _videoController!.value.aspectRatio > 0
+                            ? _videoController!.value.aspectRatio
+                            : 16 / 9,
                         child: VideoPlayer(_videoController!),
                       ),
-                    ),
-                  )
-                : Center(
-                    child: AspectRatio(
-                      aspectRatio: _videoController!.value.aspectRatio > 0
-                          ? _videoController!.value.aspectRatio
-                          : 16 / 9,
-                      child: VideoPlayer(_videoController!),
-                    ),
-                  )
-          else
-            _buildVideoBackdrop(),
+                    )
+            else
+              _buildVideoBackdrop(),
 
-          // Screen brightness overlay (adjustable in fullscreen landscape)
-          if (_brightness < 0.99)
-            IgnorePointer(
-              child: Container(
-                color: Colors.black
-                    .withValues(alpha: (1.0 - _brightness).clamp(0.0, 0.75)),
-              ),
-            ),
-
-          // Buffering indicator
-          if (_isVideoBuffering)
-            const Center(
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.accentBlue,
-              ),
-            ),
-
-          // Center pause indicator visual
-          if (_serverErrorMessage == null && !_isPlaying)
-            Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.65),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.border),
+            // Screen brightness overlay (adjustable in fullscreen landscape)
+            if (_brightness < 0.99)
+              IgnorePointer(
+                child: Container(
+                  color: Colors.black
+                      .withValues(alpha: (1.0 - _brightness).clamp(0.0, 0.75)),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.pause_rounded, color: AppColors.accentBlue, size: 16),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Dijeda',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
+              ),
+
+            // Buffering indicator
+            if (_isVideoBuffering)
+              const Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.accentBlue,
+                ),
+              ),
+
+            // Center pause indicator visual
+            if (_serverErrorMessage == null && !_isPlaying)
+              Center(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.pause_rounded,
+                          color: AppColors.accentBlue, size: 16),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Dijeda',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
 
-          // Controls overlay
-          if (_serverErrorMessage == null)
-            AnimatedOpacity(
-              opacity: _isControlsVisible ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 200),
-              child: IgnorePointer(
-                ignoring: !_isControlsVisible,
-                child: _buildControlsOverlay(),
-              ),
-            ),
-
-          // In-player error banner overlay (on top of everything)
-          if (_serverErrorMessage != null)
-            Center(
-              child: Container(
-                key: const Key('in_player_server_error_banner'),
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF181206).withValues(alpha: 0.95),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFFFB800)),
+            // Controls overlay
+            if (_serverErrorMessage == null)
+              AnimatedOpacity(
+                opacity: _isControlsVisible ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 200),
+                child: IgnorePointer(
+                  ignoring: !_isControlsVisible,
+                  child: _buildControlsOverlay(),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.warning_amber_rounded, color: Color(0xFFFFB800), size: 22),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _serverErrorMessage!,
-                            style: AppTypography.bodySmall.copyWith(
-                              color: Colors.white,
+              ),
+
+            // Landscape hold-to-speed indicator
+            if (_isFullscreen && _isPressingForSpeed)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Center(
+                    child: Container(
+                      key: const Key('landscape_hold_speed_indicator'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.65),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.fast_forward_rounded,
+                            color: AppColors.accentBlue,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '2.0x',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: AppColors.textPrimary,
                               fontWeight: FontWeight.w600,
-                              fontSize: 12,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton.icon(
-                      key: const Key('btn_switch_to_active_server'),
-                      onPressed: () => _onServerSelected('Server 1 (Fast HD)'),
-                      icon: const Icon(Icons.swap_horiz_rounded, size: 16),
-                      label: const Text('Ganti ke Server 1 (Aktif)'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.accentBlue,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-        ],
+
+            // In-player error banner overlay (on top of everything)
+            if (_serverErrorMessage != null)
+              Center(
+                child: Container(
+                  key: const Key('in_player_server_error_banner'),
+                  margin: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF181206).withValues(alpha: 0.95),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFFFB800)),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.warning_amber_rounded,
+                              color: Color(0xFFFFB800), size: 22),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _serverErrorMessage!,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton.icon(
+                        key: const Key('btn_switch_to_active_server'),
+                        onPressed: () =>
+                            _onServerSelected('Server 1 (Fast HD)'),
+                        icon: const Icon(Icons.swap_horiz_rounded, size: 16),
+                        label: const Text('Ganti ke Server 1 (Aktif)'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.accentBlue,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 8),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
 
@@ -659,6 +776,87 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
         child: videoWidget,
       ),
     );
+  }
+
+  static const double _holdSpeed = 2.0;
+
+  double get _effectivePlaybackSpeed =>
+      (_isPressingForSpeed && _isFullscreen) ? _holdSpeed : _playbackSpeed;
+
+  /// Cancels any active hold-to-speed boost without calling the platform.
+  /// Used when playback starts buffering/loading: the effective speed is
+  /// re-applied to the native player once playback resumes.
+  void _resetHoldSpeedBoost() {
+    _holdSpeedTimer?.cancel();
+    _holdSpeedTimer = null;
+    _holdSpeedPointer = null;
+    _isPressingForSpeed = false;
+  }
+
+  Future<void> _applyEffectiveSpeed(VideoPlayerController controller) async {
+    try {
+      await controller.setPlaybackSpeed(_effectivePlaybackSpeed);
+    } catch (_) {
+      // Controller may be mid-initialization/disposal; the speed stored in
+      // its value is applied by the player once it starts playing.
+    }
+  }
+
+  void _onHoldPointerDown(PointerDownEvent event) {
+    if (!_isFullscreen) return;
+    if (_holdSpeedPointer != null) return;
+    _holdSpeedPointer = event.pointer;
+    _holdSpeedTimer?.cancel();
+    _holdSpeedTimer = Timer(const Duration(milliseconds: 300), () {
+      _holdSpeedTimer = null;
+      _setTemporarySpeed(true);
+    });
+  }
+
+  void _onHoldPointerEnd(int pointer) {
+    if (_holdSpeedPointer != pointer) return;
+    _holdSpeedPointer = null;
+    _holdSpeedTimer?.cancel();
+    _holdSpeedTimer = null;
+    _setTemporarySpeed(false);
+  }
+
+  Future<void> _setTemporarySpeed(bool active) async {
+    if (active && !_isFullscreen) return;
+    if (_isPressingForSpeed == active) return;
+    _isPressingForSpeed = active;
+    if (mounted) setState(() {});
+    final controller = _videoController;
+    if (controller != null) {
+      try {
+        await controller.setPlaybackSpeed(
+          active ? _holdSpeed : _playbackSpeed,
+        );
+      } catch (_) {
+        // Controller may be mid-initialization/disposal; speed is re-applied
+        // once initialization completes.
+      }
+    }
+  }
+
+  Future<void> _selectPlaybackSpeed(double speed) async {
+    _playbackSpeed = speed;
+    final controller = _videoController;
+    if (controller != null && controller.value.isInitialized) {
+      await controller.setPlaybackSpeed(_effectivePlaybackSpeed);
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _seekBy(int seconds) async {
+    final controller = _videoController;
+    if (controller == null || !controller.value.isInitialized) return;
+    final target = controller.value.position + Duration(seconds: seconds);
+    final duration = controller.value.duration;
+    final clamped = Duration(
+        milliseconds: target.inMilliseconds.clamp(0, duration.inMilliseconds));
+    await controller.seekTo(clamped);
+    if (mounted) setState(() => _currentPosition = clamped);
   }
 
   Widget _buildVideoBackdrop() {
@@ -1076,7 +1274,8 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
 
   Widget _buildBottomBar() {
     final maxSeconds = _effectiveDuration.inSeconds.toDouble();
-    final positionSeconds = _currentPosition.inSeconds.toDouble().clamp(0.0, maxSeconds);
+    final positionSeconds =
+        _currentPosition.inSeconds.toDouble().clamp(0.0, maxSeconds);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -1094,12 +1293,33 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
                 ),
               ),
               const Spacer(),
+              PopupMenuButton<double>(
+                key: const Key('video_playback_speed_menu'),
+                tooltip: 'Kecepatan pemutaran',
+                initialValue: _playbackSpeed,
+                onSelected: _selectPlaybackSpeed,
+                itemBuilder: (_) => [0.5, 1.0, 1.5, 2.0]
+                    .map((speed) => PopupMenuItem<double>(
+                          value: speed,
+                          child: Text('${speed.toStringAsFixed(1)}x'),
+                        ))
+                    .toList(),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  child: Text('${_playbackSpeed.toStringAsFixed(1)}x',
+                      style: AppTypography.labelSmall
+                          .copyWith(color: AppColors.textPrimary)),
+                ),
+              ),
               IconButton(
                 key: const Key('video_fullscreen_button'),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 icon: Icon(
-                  _isFullscreen ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+                  _isFullscreen
+                      ? Icons.fullscreen_exit_rounded
+                      : Icons.fullscreen_rounded,
                   color: AppColors.textPrimary,
                   size: 24,
                 ),
@@ -1124,7 +1344,8 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
               max: maxSeconds > 0 ? maxSeconds : 1.0,
               onChanged: (value) {
                 final target = Duration(seconds: value.round());
-                if (_videoController != null && _videoController!.value.isInitialized) {
+                if (_videoController != null &&
+                    _videoController!.value.isInitialized) {
                   _videoController!.seekTo(target);
                 }
                 setState(() {
@@ -1170,7 +1391,8 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.star_rounded, color: AppColors.amberRating, size: 14),
+                  const Icon(Icons.star_rounded,
+                      color: AppColors.amberRating, size: 14),
                   const SizedBox(width: 3),
                   Text(
                     widget.anime.rating.toStringAsFixed(1),
@@ -1419,7 +1641,8 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
                     Navigator.of(ctx).pop();
                     final uri = Uri.tryParse(link.url);
                     if (uri != null) {
-                      await launchUrl(uri, mode: LaunchMode.externalApplication);
+                      await launchUrl(uri,
+                          mode: LaunchMode.externalApplication);
                     }
                   },
                 ),
@@ -1493,15 +1716,19 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
             key: const Key('btn_prev_episode'),
             onPressed: _hasPreviousEpisode ? _goToPreviousEpisode : null,
             icon: const Icon(Icons.skip_previous_rounded, size: 18),
-            label: const Text('Sebelumnya', maxLines: 1, overflow: TextOverflow.ellipsis),
+            label: const Text('Sebelumnya',
+                maxLines: 1, overflow: TextOverflow.ellipsis),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textPrimary,
               disabledForegroundColor: AppColors.textMuted,
               side: BorderSide(
-                color: _hasPreviousEpisode ? AppColors.border : AppColors.border.withValues(alpha: 0.3),
+                color: _hasPreviousEpisode
+                    ? AppColors.border
+                    : AppColors.border.withValues(alpha: 0.3),
               ),
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
             ),
           ),
         ),
@@ -1513,18 +1740,25 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
             key: const Key('btn_next_episode'),
             onPressed: _hasNextEpisode ? _goToNextEpisode : null,
             icon: const Icon(Icons.skip_next_rounded, size: 18),
-            label: const Text('Selanjutnya', maxLines: 1, overflow: TextOverflow.ellipsis),
+            label: const Text('Selanjutnya',
+                maxLines: 1, overflow: TextOverflow.ellipsis),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _hasNextEpisode ? AppColors.surfaceElevated : AppColors.surface,
-              foregroundColor: _hasNextEpisode ? AppColors.accentBlue : AppColors.textMuted,
+              backgroundColor: _hasNextEpisode
+                  ? AppColors.surfaceElevated
+                  : AppColors.surface,
+              foregroundColor:
+                  _hasNextEpisode ? AppColors.accentBlue : AppColors.textMuted,
               disabledBackgroundColor: AppColors.surface,
               disabledForegroundColor: AppColors.textMuted,
               side: BorderSide(
-                color: _hasNextEpisode ? AppColors.accentBlue.withValues(alpha: 0.4) : AppColors.border,
+                color: _hasNextEpisode
+                    ? AppColors.accentBlue.withValues(alpha: 0.4)
+                    : AppColors.border,
               ),
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
             ),
           ),
         ),
@@ -1537,7 +1771,8 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
           style: IconButton.styleFrom(
             backgroundColor: AppColors.surfaceElevated,
             side: const BorderSide(color: AppColors.border),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
           icon: _isDownloading
               ? SizedBox(
@@ -1549,7 +1784,8 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
                     color: AppColors.accentBlue,
                   ),
                 )
-              : const Icon(Icons.download_rounded, color: AppColors.textPrimary, size: 20),
+              : const Icon(Icons.download_rounded,
+                  color: AppColors.textPrimary, size: 20),
           onPressed: _downloadCurrentEpisode,
         ),
         const SizedBox(width: 6),
@@ -1561,9 +1797,11 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
           style: IconButton.styleFrom(
             backgroundColor: AppColors.surfaceElevated,
             side: const BorderSide(color: AppColors.border),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          icon: const Icon(Icons.star_outline_rounded, color: AppColors.amberRating, size: 20),
+          icon: const Icon(Icons.star_outline_rounded,
+              color: AppColors.amberRating, size: 20),
           onPressed: () {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
@@ -1615,7 +1853,8 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
             child: Center(
               child: Text(
                 'Tidak ada episode tersedia.',
-                style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+                style: AppTypography.bodyMedium
+                    .copyWith(color: AppColors.textSecondary),
               ),
             ),
           )
@@ -1650,111 +1889,126 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
                   onTap: () => _selectEpisode(ep),
                   borderRadius: BorderRadius.circular(10),
                   child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: isCurrent ? AppColors.surfaceElevated : AppColors.surface,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: isCurrent ? AppColors.accentBlue : AppColors.border,
-                      width: isCurrent ? 1.5 : 1.0,
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: isCurrent
+                          ? AppColors.surfaceElevated
+                          : AppColors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color:
+                            isCurrent ? AppColors.accentBlue : AppColors.border,
+                        width: isCurrent ? 1.5 : 1.0,
+                      ),
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      // Episode number container
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: isCurrent
-                              ? AppColors.accentBlue.withValues(alpha: 0.15)
-                              : AppColors.surfaceElevated,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: isCurrent ? AppColors.accentBlue : AppColors.border,
-                          ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            '${ep.episodeNumber}',
-                            style: AppTypography.labelMedium.copyWith(
-                              color: isCurrent ? AppColors.accentBlue : AppColors.textPrimary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-
-                      // Episode details
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              ep.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.titleSmall.copyWith(
-                                color: isCurrent ? AppColors.accentBlue : AppColors.textPrimary,
-                                fontWeight: isCurrent ? FontWeight.bold : FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Rilis: ${ep.releaseDate}',
-                              style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.textMuted,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-
-                      // Playing or Play indicator
-                      if (isCurrent)
+                    child: Row(
+                      children: [
+                        // Episode number container
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          width: 36,
+                          height: 36,
                           decoration: BoxDecoration(
-                            color: AppColors.accentBlue.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
+                            color: isCurrent
+                                ? AppColors.accentBlue.withValues(alpha: 0.15)
+                                : AppColors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: AppColors.accentBlue.withValues(alpha: 0.4),
+                              color: isCurrent
+                                  ? AppColors.accentBlue
+                                  : AppColors.border,
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.volume_up_rounded,
-                                color: AppColors.accentBlue,
-                                size: 14,
+                          child: Center(
+                            child: Text(
+                              '${ep.episodeNumber}',
+                              style: AppTypography.labelMedium.copyWith(
+                                color: isCurrent
+                                    ? AppColors.accentBlue
+                                    : AppColors.textPrimary,
+                                fontWeight: FontWeight.bold,
                               ),
-                              const SizedBox(width: 4),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+
+                        // Episode details
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                'Diputar',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.accentBlue,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 10,
+                                ep.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.titleSmall.copyWith(
+                                  color: isCurrent
+                                      ? AppColors.accentBlue
+                                      : AppColors.textPrimary,
+                                  fontWeight: isCurrent
+                                      ? FontWeight.bold
+                                      : FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Rilis: ${ep.releaseDate}',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.textMuted,
+                                  fontSize: 11,
                                 ),
                               ),
                             ],
                           ),
-                        )
-                      else
-                        const Icon(
-                          Icons.play_circle_outline_rounded,
-                          color: AppColors.textSecondary,
-                          size: 22,
                         ),
-                    ],
+                        const SizedBox(width: 8),
+
+                        // Playing or Play indicator
+                        if (isCurrent)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color:
+                                  AppColors.accentBlue.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color:
+                                    AppColors.accentBlue.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.volume_up_rounded,
+                                  color: AppColors.accentBlue,
+                                  size: 14,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Diputar',
+                                  style: AppTypography.labelSmall.copyWith(
+                                    color: AppColors.accentBlue,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else
+                          const Icon(
+                            Icons.play_circle_outline_rounded,
+                            color: AppColors.textSecondary,
+                            size: 22,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
               );
             },
           ),

@@ -1,3 +1,4 @@
+import 'anime_character_item.dart';
 import 'anime_external_link.dart';
 import 'anime_relation_item.dart';
 import 'episode_item.dart';
@@ -20,6 +21,7 @@ class AnimeDetail {
   final int aniListId;
   final List<AnimeRelationItem> relations;
   final List<AnimeExternalLink> externalLinks;
+  final List<AnimeCharacterItem> characters;
   final bool hasVideoAvailable;
   final String? bannerUrl;
 
@@ -40,13 +42,15 @@ class AnimeDetail {
     this.aniListId = 0,
     this.relations = const [],
     this.externalLinks = const [],
+    this.characters = const [],
     this.hasVideoAvailable = true,
     this.bannerUrl,
   });
 
   /// Returns official streaming platforms (Crunchyroll, Netflix, Bilibili, etc.) from externalLinks
-  List<AnimeExternalLink> get streamingLinks =>
-      externalLinks.where((link) => link.isStreaming && link.url.isNotEmpty).toList();
+  List<AnimeExternalLink> get streamingLinks => externalLinks
+      .where((link) => link.isStreaming && link.url.isNotEmpty)
+      .toList();
 
   AnimeDetail copyWith({
     String? id,
@@ -65,6 +69,7 @@ class AnimeDetail {
     int? aniListId,
     List<AnimeRelationItem>? relations,
     List<AnimeExternalLink>? externalLinks,
+    List<AnimeCharacterItem>? characters,
     bool? hasVideoAvailable,
     String? bannerUrl,
   }) {
@@ -85,6 +90,7 @@ class AnimeDetail {
       aniListId: aniListId ?? this.aniListId,
       relations: relations ?? this.relations,
       externalLinks: externalLinks ?? this.externalLinks,
+      characters: characters ?? this.characters,
       hasVideoAvailable: hasVideoAvailable ?? this.hasVideoAvailable,
       bannerUrl: bannerUrl ?? this.bannerUrl,
     );

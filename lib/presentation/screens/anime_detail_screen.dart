@@ -9,6 +9,7 @@ import '../../data/models/episode_item.dart';
 import '../../data/services/anime_stream_service.dart';
 import '../../data/services/my_list_repository.dart';
 import '../../data/services/user_profile_repository.dart';
+import '../widgets/anime_characters_section.dart';
 import '../widgets/anime_image_placeholder.dart';
 import 'anime_watch_screen.dart';
 
@@ -130,7 +131,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
       body: FutureBuilder<AnimeDetail>(
         future: _detailFuture,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting && widget.previewItem == null) {
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              widget.previewItem == null) {
             return const Center(
               child: CircularProgressIndicator(color: AppColors.accentBlue),
             );
@@ -141,11 +143,13 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_outline_rounded, color: AppColors.textMuted, size: 48),
+                  const Icon(Icons.error_outline_rounded,
+                      color: AppColors.textMuted, size: 48),
                   const SizedBox(height: 12),
                   Text(
                     'Gagal memuat detail anime.',
-                    style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
+                    style: AppTypography.bodyMedium
+                        .copyWith(color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -159,7 +163,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
               _buildSliverAppBar(detail),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 16.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -171,6 +176,10 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                       const SizedBox(height: 24),
                       if (detail?.relations.isNotEmpty ?? false) ...[
                         _buildFranchiseRelationsSection(detail!),
+                        const SizedBox(height: 24),
+                      ],
+                      if (detail?.characters.isNotEmpty ?? false) ...[
+                        AnimeCharactersSection(characters: detail!.characters),
                         const SizedBox(height: 24),
                       ],
                       _buildEpisodeSection(detail),
@@ -187,7 +196,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
   }
 
   Widget _buildSliverAppBar(AnimeDetail? detail) {
-    final backdrop = detail?.backdropUrl ?? widget.previewItem?.backdropUrl ?? '';
+    final backdrop =
+        detail?.backdropUrl ?? widget.previewItem?.backdropUrl ?? '';
 
     return SliverAppBar(
       expandedHeight: 280.0,
@@ -199,7 +209,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
         child: CircleAvatar(
           backgroundColor: Colors.black.withValues(alpha: 0.6),
           child: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+            icon: const Icon(Icons.arrow_back_rounded,
+                color: Colors.white, size: 20),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ),
@@ -230,7 +241,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
               Image.network(
                 backdrop,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => AnimeImagePlaceholder(
+                errorBuilder: (context, error, stackTrace) =>
+                    AnimeImagePlaceholder(
                   title: detail?.title ?? widget.previewItem?.title ?? '',
                   showTitle: false,
                   iconSize: 48,
@@ -268,9 +280,11 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
     final title = detail?.title ?? widget.previewItem?.title ?? 'Anime Title';
     final rating = detail?.rating ?? widget.previewItem?.rating ?? 8.0;
     final year = detail?.releaseYear ?? widget.previewItem?.releaseYear ?? 2025;
-    final status = detail?.status ?? widget.previewItem?.statusLabel ?? 'Ongoing';
+    final status =
+        detail?.status ?? widget.previewItem?.statusLabel ?? 'Ongoing';
     final studio = detail?.studio ?? 'Anime Studio';
-    final genres = detail?.genres ?? widget.previewItem?.genres ?? const ['Action'];
+    final genres =
+        detail?.genres ?? widget.previewItem?.genres ?? const ['Action'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,7 +326,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.star_rounded, color: AppColors.accentAmber, size: 16),
+                  const Icon(Icons.star_rounded,
+                      color: AppColors.accentAmber, size: 16),
                   const SizedBox(width: 4),
                   Text(
                     rating.toStringAsFixed(1),
@@ -335,7 +350,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
               ),
               child: Text(
                 '$year',
-                style: AppTypography.labelSmall.copyWith(color: AppColors.textSecondary),
+                style: AppTypography.labelSmall
+                    .copyWith(color: AppColors.textSecondary),
               ),
             ),
 
@@ -345,7 +361,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
               decoration: BoxDecoration(
                 color: AppColors.accentBlue.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.accentBlue.withValues(alpha: 0.3)),
+                border: Border.all(
+                    color: AppColors.accentBlue.withValues(alpha: 0.3)),
               ),
               child: Text(
                 status,
@@ -360,22 +377,30 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: (detail?.hasVideoAvailable ?? widget.previewItem?.hasVideoAvailable ?? true)
+                color: (detail?.hasVideoAvailable ??
+                        widget.previewItem?.hasVideoAvailable ??
+                        true)
                     ? AppColors.accentBlue.withValues(alpha: 0.15)
                     : Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: (detail?.hasVideoAvailable ?? widget.previewItem?.hasVideoAvailable ?? true)
+                  color: (detail?.hasVideoAvailable ??
+                          widget.previewItem?.hasVideoAvailable ??
+                          true)
                       ? AppColors.accentBlue.withValues(alpha: 0.3)
                       : AppColors.borderSubtle,
                 ),
               ),
               child: Text(
-                (detail?.hasVideoAvailable ?? widget.previewItem?.hasVideoAvailable ?? true)
+                (detail?.hasVideoAvailable ??
+                        widget.previewItem?.hasVideoAvailable ??
+                        true)
                     ? 'Video tersedia'
                     : 'Belum tersedia',
                 style: AppTypography.labelSmall.copyWith(
-                  color: (detail?.hasVideoAvailable ?? widget.previewItem?.hasVideoAvailable ?? true)
+                  color: (detail?.hasVideoAvailable ??
+                          widget.previewItem?.hasVideoAvailable ??
+                          true)
                       ? AppColors.accentBlue
                       : AppColors.textMuted,
                   fontWeight: FontWeight.bold,
@@ -386,7 +411,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
             // Studio
             Text(
               studio,
-              style: AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
+              style:
+                  AppTypography.bodySmall.copyWith(color: AppColors.textMuted),
               overflow: TextOverflow.ellipsis,
             ),
           ],
@@ -439,9 +465,15 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
   }
 
   Widget _buildActionButtons(AnimeDetail? detail) {
-    final hasVideo = detail?.hasVideoAvailable ?? widget.previewItem?.hasVideoAvailable ?? false;
-    final firstEpisode = detail?.episodes.isNotEmpty ?? false ? detail!.episodes.first : null;
-    final isPlayable = detail != null && hasVideo && firstEpisode != null && firstEpisode.streamUrl.isNotEmpty;
+    final hasVideo = detail?.hasVideoAvailable ??
+        widget.previewItem?.hasVideoAvailable ??
+        false;
+    final firstEpisode =
+        detail?.episodes.isNotEmpty ?? false ? detail!.episodes.first : null;
+    final isPlayable = detail != null &&
+        hasVideo &&
+        firstEpisode != null &&
+        firstEpisode.streamUrl.isNotEmpty;
     final streamingLinks = detail?.streamingLinks ?? const [];
 
     return Column(
@@ -459,7 +491,9 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                       }
                     : null,
                 icon: Icon(
-                  hasVideo ? Icons.play_arrow_rounded : Icons.videocam_off_outlined,
+                  hasVideo
+                      ? Icons.play_arrow_rounded
+                      : Icons.videocam_off_outlined,
                   color: isPlayable ? Colors.white : AppColors.textMuted,
                   size: 20,
                 ),
@@ -474,7 +508,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isPlayable ? AppColors.accentBlue : AppColors.surfaceCard,
+                  backgroundColor:
+                      isPlayable ? AppColors.accentBlue : AppColors.surfaceCard,
                   disabledBackgroundColor: AppColors.surfaceCard,
                   foregroundColor: Colors.white,
                   elevation: 0,
@@ -482,7 +517,9 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                     side: BorderSide(
-                      color: isPlayable ? Colors.transparent : AppColors.borderSubtle,
+                      color: isPlayable
+                          ? Colors.transparent
+                          : AppColors.borderSubtle,
                     ),
                   ),
                 ),
@@ -539,7 +576,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: () => _openOfficialStreaming(streamingLinks),
-            icon: const Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.accentBlue),
+            icon: const Icon(Icons.open_in_new_rounded,
+                size: 18, color: AppColors.accentBlue),
             label: Text(
               streamingLinks.length == 1
                   ? 'Tonton di platform resmi (${streamingLinks.first.site})'
@@ -597,17 +635,21 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                 ),
                 const SizedBox(height: 12),
                 ...links.map((link) => ListTile(
-                      leading: const Icon(Icons.ondemand_video_rounded, color: AppColors.accentBlue),
+                      leading: const Icon(Icons.ondemand_video_rounded,
+                          color: AppColors.accentBlue),
                       title: Text(
                         link.site.isNotEmpty ? link.site : 'Platform Resmi',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                            color: Colors.white, fontWeight: FontWeight.w600),
                       ),
-                      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textMuted),
+                      trailing: const Icon(Icons.arrow_forward_ios_rounded,
+                          size: 14, color: AppColors.textMuted),
                       onTap: () async {
                         Navigator.of(ctx).pop();
                         final uri = Uri.tryParse(link.url);
                         if (uri != null) {
-                          await launchUrl(uri, mode: LaunchMode.externalApplication);
+                          await launchUrl(uri,
+                              mode: LaunchMode.externalApplication);
                         }
                       },
                     )),
@@ -735,7 +777,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.accentBlue.withValues(alpha: 0.9),
+                                  color: AppColors.accentBlue
+                                      .withValues(alpha: 0.9),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
@@ -818,7 +861,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
               child: SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(color: AppColors.accentBlue, strokeWidth: 2),
+                child: CircularProgressIndicator(
+                    color: AppColors.accentBlue, strokeWidth: 2),
               ),
             ),
           )
@@ -873,7 +917,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                 },
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceCard,
                     borderRadius: BorderRadius.circular(10),
@@ -955,4 +1000,3 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
     );
   }
 }
-

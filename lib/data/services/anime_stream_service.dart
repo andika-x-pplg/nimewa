@@ -40,7 +40,8 @@ class AnimeStreamService {
       });
       final client = HttpClient();
       try {
-        final req = await client.getUrl(uri).timeout(const Duration(seconds: 2));
+        final req =
+            await client.getUrl(uri).timeout(const Duration(seconds: 2));
         final res = await req.close().timeout(const Duration(seconds: 3));
         if (res.statusCode == 200) {
           final body = await res.transform(utf8.decoder).join();
@@ -48,7 +49,9 @@ class AnimeStreamService {
           if (decoded is List && decoded.isNotEmpty && decoded.first is List) {
             final buffer = StringBuffer();
             for (final segment in decoded.first as List) {
-              if (segment is List && segment.isNotEmpty && segment.first != null) {
+              if (segment is List &&
+                  segment.isNotEmpty &&
+                  segment.first != null) {
                 buffer.write(segment.first.toString());
               }
             }
@@ -93,7 +96,8 @@ class AnimeStreamService {
     if (cleanQuery != null && cleanQuery.isNotEmpty) {
       return anilistApiClient.searchAnime(cleanQuery, limit: limit, page: page);
     } else if (genre != null && genre != 'Semua' && genre.isNotEmpty) {
-      return anilistApiClient.fetchAnimeByCategory(genre, limit: limit, page: page);
+      return anilistApiClient.fetchAnimeByCategory(genre,
+          limit: limit, page: page);
     } else {
       switch (filter) {
         case 'latest':
@@ -122,7 +126,8 @@ class AnimeStreamService {
         final detail = await anilistApiClient.fetchAnimeDetail(parsedAniListId);
         final translatedSynopsis =
             await translateSynopsisToIndonesian(detail.synopsis);
-        final hasVideo = AnimeStreamResolver.hasCompleteEpisodes(cleanId, detail.title);
+        final hasVideo =
+            AnimeStreamResolver.hasCompleteEpisodes(cleanId, detail.title);
         final key = AnimeStreamResolver.detectAnimeKey(cleanId, detail.title);
         final curated = _curatedDetails[key];
         if (hasVideo && curated != null && curated.episodes.isNotEmpty) {
@@ -130,7 +135,12 @@ class AnimeStreamService {
             synopsis: translatedSynopsis,
             hasVideoAvailable: true,
             episodes: curated.episodes,
-            relations: detail.relations.isNotEmpty ? detail.relations : curated.relations,
+            relations: detail.relations.isNotEmpty
+                ? detail.relations
+                : curated.relations,
+            characters: detail.characters.isNotEmpty
+                ? detail.characters
+                : curated.characters,
           );
         }
         return detail.copyWith(
@@ -148,46 +158,75 @@ class AnimeStreamService {
     }
 
     // Map known API ID aliases to curated details
-    if (cleanId == 'solo-leveling' || cleanId == 'solo-leveling-s2' || cleanId == '46231' || cleanId == '151807') {
+    if (cleanId == 'solo-leveling' ||
+        cleanId == 'solo-leveling-s2' ||
+        cleanId == '46231' ||
+        cleanId == '151807') {
       return _curatedDetails['solo-leveling']!;
     }
-    if (cleanId == 'tokyo-revengers-s4' || cleanId == '178945' || cleanId == '48960') {
+    if (cleanId == 'tokyo-revengers-s4' ||
+        cleanId == '178945' ||
+        cleanId == '48960') {
       return _curatedDetails['tokyo-revengers-s4']!;
     }
     if (cleanId == 'yosuga-no-sora' || cleanId == '8861') {
       return _curatedDetails['yosuga-no-sora']!;
     }
-    if (cleanId == 'tokyo-revengers-s3' || cleanId == 'tokyo-revengers-tenjiku' || cleanId == '47537' || cleanId == '163539') {
+    if (cleanId == 'tokyo-revengers-s3' ||
+        cleanId == 'tokyo-revengers-tenjiku' ||
+        cleanId == '47537' ||
+        cleanId == '163539') {
       return _curatedDetails['tokyo-revengers-s3']!;
     }
-    if (cleanId == 'tokyo-revengers-s2' || cleanId == 'tokyo-revengers-seiya' || cleanId == '45697' || cleanId == '142853') {
+    if (cleanId == 'tokyo-revengers-s2' ||
+        cleanId == 'tokyo-revengers-seiya' ||
+        cleanId == '45697' ||
+        cleanId == '142853') {
       return _curatedDetails['tokyo-revengers-s2']!;
     }
-    if (cleanId == 'tokyo-revengers' || cleanId == '43321' || cleanId == '120120') {
+    if (cleanId == 'tokyo-revengers' ||
+        cleanId == '43321' ||
+        cleanId == '120120') {
       return _curatedDetails['tokyo-revengers']!;
     }
-    if (cleanId == '41370' || cleanId == '101922' || cleanId == 'kny' || cleanId == 'demon-slayer') {
+    if (cleanId == '41370' ||
+        cleanId == '101922' ||
+        cleanId == 'kny' ||
+        cleanId == 'demon-slayer') {
       return _curatedDetails['demon-slayer']!;
     }
-    if (cleanId == '7442' || cleanId == '16498' || cleanId == 'aot' || cleanId == 'attack-on-titan') {
+    if (cleanId == '7442' ||
+        cleanId == '16498' ||
+        cleanId == 'aot' ||
+        cleanId == 'attack-on-titan') {
       return _curatedDetails['attack-on-titan']!;
     }
     if (cleanId == '1376' || cleanId == '1535' || cleanId == 'death-note') {
       return _curatedDetails['death-note']!;
     }
-    if (cleanId == '6448' || cleanId == '11061' || cleanId == 'hxh' || cleanId == 'hunter-x-hunter') {
+    if (cleanId == '6448' ||
+        cleanId == '11061' ||
+        cleanId == 'hxh' ||
+        cleanId == 'hunter-x-hunter') {
       return _curatedDetails['hunter-x-hunter']!;
     }
-    if (cleanId == '3936' || cleanId == '5114' || cleanId == 'fma' || cleanId == 'fullmetal-alchemist') {
+    if (cleanId == '3936' ||
+        cleanId == '5114' ||
+        cleanId == 'fma' ||
+        cleanId == 'fullmetal-alchemist') {
       return _curatedDetails['fullmetal-alchemist']!;
     }
     if (cleanId == 'frieren' || cleanId == '154587' || cleanId == '46112') {
       return _curatedDetails['frieren']!;
     }
-    if (cleanId == 'jujutsu-kaisen' || cleanId == '113415' || cleanId == '43806') {
+    if (cleanId == 'jujutsu-kaisen' ||
+        cleanId == '113415' ||
+        cleanId == '43806') {
       return _curatedDetails['jujutsu-kaisen']!;
     }
-    if (cleanId == 'chainsaw-man' || cleanId == '127720' || cleanId == '44081') {
+    if (cleanId == 'chainsaw-man' ||
+        cleanId == '127720' ||
+        cleanId == '44081') {
       return _curatedDetails['chainsaw-man']!;
     }
     if (cleanId == 'dandadan' || cleanId == '166240' || cleanId == '48363') {
@@ -196,7 +235,9 @@ class AnimeStreamService {
     if (cleanId == 'one-punch-man' || cleanId == '21087' || cleanId == 'opm') {
       return _curatedDetails['one-punch-man']!;
     }
-    if (cleanId == 'one-punch-man-s2' || cleanId == '102194' || cleanId == '97668') {
+    if (cleanId == 'one-punch-man-s2' ||
+        cleanId == '102194' ||
+        cleanId == '97668') {
       return _curatedDetails['one-punch-man-s2']!;
     }
 
@@ -238,9 +279,11 @@ class AnimeStreamService {
       rating: 8.8,
       releaseYear: 2024,
       genres: const ['Action', 'Fantasy', 'Supernatural'],
-      synopsis: 'Sung Jinwoo bangkit dari Hunter terlemah menjadi satu-satunya yang dapat naik level tanpa batas dalam membela dunia dari kehancuran.',
+      synopsis:
+          'Sung Jinwoo bangkit dari Hunter terlemah menjadi satu-satunya yang dapat naik level tanpa batas dalam membela dunia dari kehancuran.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/46231/large.jpg',
-      backdropUrl: 'https://media.kitsu.app/anime/poster_images/46231/large.jpg',
+      backdropUrl:
+          'https://media.kitsu.app/anime/poster_images/46231/large.jpg',
       status: 'Tamat',
       studio: 'A-1 Pictures',
       totalEpisodes: 12,
@@ -260,7 +303,8 @@ class AnimeStreamService {
         (index) => EpisodeItem(
           id: 'solo-leveling-eps-${index + 1}',
           episodeNumber: index + 1,
-          title: AnimeStreamResolver.getEpisodeTitle('solo-leveling', 'Solo Leveling', index + 1),
+          title: AnimeStreamResolver.getEpisodeTitle(
+              'solo-leveling', 'Solo Leveling', index + 1),
           releaseDate: '2024-01-${(index + 1).toString().padLeft(2, '0')}',
           streamUrl: AnimeStreamResolver.resolveStreamUrl(
             animeId: 'solo-leveling',
@@ -278,9 +322,11 @@ class AnimeStreamService {
       rating: 8.3,
       releaseYear: 2023,
       genres: const ['Action', 'Drama', 'Delinquents', 'Supernatural'],
-      synopsis: 'Pertarungan sengit antara Tokyo Manji Gang dan geng Tenjiku pimpinan Izana Kurokawa dalam insiden Kanto Incident.',
+      synopsis:
+          'Pertarungan sengit antara Tokyo Manji Gang dan geng Tenjiku pimpinan Izana Kurokawa dalam insiden Kanto Incident.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/47537/large.jpg',
-      backdropUrl: 'https://media.kitsu.app/anime/poster_images/47537/large.jpg',
+      backdropUrl:
+          'https://media.kitsu.app/anime/poster_images/47537/large.jpg',
       status: 'Tamat',
       studio: 'LIDENFILMS',
       totalEpisodes: 13,
@@ -307,7 +353,8 @@ class AnimeStreamService {
         (index) => EpisodeItem(
           id: 'tokyo-revengers-s3-eps-${index + 1}',
           episodeNumber: index + 1,
-          title: AnimeStreamResolver.getEpisodeTitle('tokyo-revengers-s3', 'Tokyo Revengers Season 3', index + 1),
+          title: AnimeStreamResolver.getEpisodeTitle(
+              'tokyo-revengers-s3', 'Tokyo Revengers Season 3', index + 1),
           releaseDate: '2023-10-${((index + 1) % 28) + 1}',
           streamUrl: AnimeStreamResolver.resolveStreamUrl(
             animeId: 'tokyo-revengers-s3',
@@ -325,9 +372,11 @@ class AnimeStreamService {
       rating: 8.9,
       releaseYear: 2019,
       genres: const ['Action', 'Fantasy', 'Historical'],
-      synopsis: 'Tanjiro Kamado bertekad menjadi Pembasmi Iblis demi menyelamatkan adik tercintanya, Nezuko, yang telah berubah menjadi iblis.',
+      synopsis:
+          'Tanjiro Kamado bertekad menjadi Pembasmi Iblis demi menyelamatkan adik tercintanya, Nezuko, yang telah berubah menjadi iblis.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/41370/large.jpg',
-      backdropUrl: 'https://media.kitsu.app/anime/poster_images/41370/large.jpg',
+      backdropUrl:
+          'https://media.kitsu.app/anime/poster_images/41370/large.jpg',
       status: 'Tamat',
       studio: 'ufotable',
       totalEpisodes: 26,
@@ -336,7 +385,8 @@ class AnimeStreamService {
         (index) => EpisodeItem(
           id: 'demon-slayer-eps-${index + 1}',
           episodeNumber: index + 1,
-          title: AnimeStreamResolver.getEpisodeTitle('demon-slayer', 'Demon Slayer', index + 1),
+          title: AnimeStreamResolver.getEpisodeTitle(
+              'demon-slayer', 'Demon Slayer', index + 1),
           releaseDate: '2019-04-${(index + 1).toString().padLeft(2, '0')}',
           streamUrl: AnimeStreamResolver.resolveStreamUrl(
             animeId: 'demon-slayer',
@@ -354,7 +404,8 @@ class AnimeStreamService {
       rating: 8.8,
       releaseYear: 2013,
       genres: const ['Action', 'Fantasy', 'Mystery'],
-      synopsis: 'Eren Yeager dan Korps Survei bertarung membebaskan manusia dari teror raksasa pemakan manusia di balik dinding pertahanan.',
+      synopsis:
+          'Eren Yeager dan Korps Survei bertarung membebaskan manusia dari teror raksasa pemakan manusia di balik dinding pertahanan.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/7442/large.jpg',
       backdropUrl: 'https://media.kitsu.app/anime/poster_images/7442/large.jpg',
       status: 'Tamat',
@@ -365,7 +416,8 @@ class AnimeStreamService {
         (index) => EpisodeItem(
           id: 'attack-on-titan-eps-${index + 1}',
           episodeNumber: index + 1,
-          title: AnimeStreamResolver.getEpisodeTitle('attack-on-titan', 'Attack on Titan', index + 1),
+          title: AnimeStreamResolver.getEpisodeTitle(
+              'attack-on-titan', 'Attack on Titan', index + 1),
           releaseDate: '2013-04-${(index + 1).toString().padLeft(2, '0')}',
           streamUrl: AnimeStreamResolver.resolveStreamUrl(
             animeId: 'attack-on-titan',
@@ -383,7 +435,8 @@ class AnimeStreamService {
       rating: 9.0,
       releaseYear: 2006,
       genres: const ['Mystery', 'Psychological', 'Supernatural'],
-      synopsis: 'Light Yagami menggunakan buku catatan kematian untuk menciptakan dunia baru tanpa kejahatan, namun dihadang oleh detektif jenius L.',
+      synopsis:
+          'Light Yagami menggunakan buku catatan kematian untuk menciptakan dunia baru tanpa kejahatan, namun dihadang oleh detektif jenius L.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/1376/large.jpg',
       backdropUrl: 'https://media.kitsu.app/anime/poster_images/1376/large.jpg',
       status: 'Tamat',
@@ -394,7 +447,8 @@ class AnimeStreamService {
         (index) => EpisodeItem(
           id: 'death-note-eps-${index + 1}',
           episodeNumber: index + 1,
-          title: AnimeStreamResolver.getEpisodeTitle('death-note', 'Death Note', index + 1),
+          title: AnimeStreamResolver.getEpisodeTitle(
+              'death-note', 'Death Note', index + 1),
           releaseDate: '2006-10-${(index + 1).toString().padLeft(2, '0')}',
           streamUrl: AnimeStreamResolver.resolveStreamUrl(
             animeId: 'death-note',
@@ -412,7 +466,8 @@ class AnimeStreamService {
       rating: 9.0,
       releaseYear: 2011,
       genres: ['Action', 'Adventure', 'Fantasy'],
-      synopsis: 'Gon Freecss memulai petualangan berbahaya untuk menjadi Hunter berlisensi dan menemukan keberadaan ayahnya, Ging.',
+      synopsis:
+          'Gon Freecss memulai petualangan berbahaya untuk menjadi Hunter berlisensi dan menemukan keberadaan ayahnya, Ging.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/6448/large.jpg',
       backdropUrl: 'https://media.kitsu.app/anime/poster_images/6448/large.jpg',
       status: 'Tamat',
@@ -429,7 +484,8 @@ class AnimeStreamService {
       rating: 9.1,
       releaseYear: 2009,
       genres: ['Action', 'Adventure', 'Drama', 'Fantasy'],
-      synopsis: 'Edward dan Alphonse Elric mencari Batu Bertuah untuk memulihkan tubuh mereka yang hilang akibat transmutasi manusia terlarang.',
+      synopsis:
+          'Edward dan Alphonse Elric mencari Batu Bertuah untuk memulihkan tubuh mereka yang hilang akibat transmutasi manusia terlarang.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/3936/large.jpg',
       backdropUrl: 'https://media.kitsu.app/anime/poster_images/3936/large.jpg',
       status: 'Tamat',
@@ -446,9 +502,11 @@ class AnimeStreamService {
       rating: 9.3,
       releaseYear: 2023,
       genres: const ['Fantasy', 'Adventure', 'Drama'],
-      synopsis: 'Perjalanan panjang sang penyihir elf Frieren memahami arti hidup dan waktu manusia setelah mengalahkan raja iblis.',
+      synopsis:
+          'Perjalanan panjang sang penyihir elf Frieren memahami arti hidup dan waktu manusia setelah mengalahkan raja iblis.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/46112/large.jpg',
-      backdropUrl: 'https://media.kitsu.app/anime/poster_images/46112/large.jpg',
+      backdropUrl:
+          'https://media.kitsu.app/anime/poster_images/46112/large.jpg',
       status: 'Tayang',
       studio: 'Madhouse',
       totalEpisodes: 5,
@@ -475,9 +533,11 @@ class AnimeStreamService {
       rating: 8.9,
       releaseYear: 2020,
       genres: ['Action', 'Supernatural', 'Fantasy'],
-      synopsis: 'Yuji Itadori menelan jari kutukan Ryomen Sukuna dan memasuki dunia pertempuran penyihir Jujutsu.',
+      synopsis:
+          'Yuji Itadori menelan jari kutukan Ryomen Sukuna dan memasuki dunia pertempuran penyihir Jujutsu.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/43806/large.jpg',
-      backdropUrl: 'https://media.kitsu.app/anime/poster_images/43806/large.jpg',
+      backdropUrl:
+          'https://media.kitsu.app/anime/poster_images/43806/large.jpg',
       status: 'Tamat',
       studio: 'MAPPA',
       totalEpisodes: 24,
@@ -492,9 +552,11 @@ class AnimeStreamService {
       rating: 8.7,
       releaseYear: 2022,
       genres: const ['Action', 'Supernatural', 'Horror'],
-      synopsis: 'Denji membuat kontrak dengan iblis gergaji Pochita dan bangkit sebagai Chainsaw Man.',
+      synopsis:
+          'Denji membuat kontrak dengan iblis gergaji Pochita dan bangkit sebagai Chainsaw Man.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/44081/large.jpg',
-      backdropUrl: 'https://media.kitsu.app/anime/poster_images/44081/large.jpg',
+      backdropUrl:
+          'https://media.kitsu.app/anime/poster_images/44081/large.jpg',
       status: 'Tamat',
       studio: 'MAPPA',
       totalEpisodes: 12,
@@ -503,7 +565,8 @@ class AnimeStreamService {
         (index) => EpisodeItem(
           id: 'chainsaw-man-eps-${index + 1}',
           episodeNumber: index + 1,
-          title: AnimeStreamResolver.getEpisodeTitle('chainsaw-man', 'Chainsaw Man', index + 1),
+          title: AnimeStreamResolver.getEpisodeTitle(
+              'chainsaw-man', 'Chainsaw Man', index + 1),
           releaseDate: '2022-10-${(index + 1).toString().padLeft(2, '0')}',
           streamUrl: AnimeStreamResolver.resolveStreamUrl(
             animeId: 'chainsaw-man',
@@ -521,9 +584,11 @@ class AnimeStreamService {
       rating: 8.7,
       releaseYear: 2024,
       genres: ['Action', 'Comedy', 'Sci-Fi'],
-      synopsis: 'Pertarungan heboh alien dan roh kutukan bersama Momo Ayase dan Okarun.',
+      synopsis:
+          'Pertarungan heboh alien dan roh kutukan bersama Momo Ayase dan Okarun.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/48363/large.jpg',
-      backdropUrl: 'https://media.kitsu.app/anime/poster_images/48363/large.jpg',
+      backdropUrl:
+          'https://media.kitsu.app/anime/poster_images/48363/large.jpg',
       status: 'Tamat',
       studio: 'Science SARU',
       totalEpisodes: 12,
@@ -538,9 +603,11 @@ class AnimeStreamService {
       rating: 8.1,
       releaseYear: 2021,
       genres: const ['Action', 'Drama', 'Delinquents', 'Supernatural'],
-      synopsis: 'Takemichi Hanagaki melompati waktu 12 tahun ke masa lalu untuk menyelamatkan Hinata Tachibana.',
+      synopsis:
+          'Takemichi Hanagaki melompati waktu 12 tahun ke masa lalu untuk menyelamatkan Hinata Tachibana.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/43321/large.jpg',
-      backdropUrl: 'https://media.kitsu.app/anime/poster_images/43321/large.jpg',
+      backdropUrl:
+          'https://media.kitsu.app/anime/poster_images/43321/large.jpg',
       status: 'Tamat',
       studio: 'LIDENFILMS',
       totalEpisodes: 12,
@@ -560,7 +627,8 @@ class AnimeStreamService {
         (index) => EpisodeItem(
           id: 'tokyo-revengers-eps-${index + 1}',
           episodeNumber: index + 1,
-          title: AnimeStreamResolver.getEpisodeTitle('tokyo-revengers', 'Tokyo Revengers', index + 1),
+          title: AnimeStreamResolver.getEpisodeTitle(
+              'tokyo-revengers', 'Tokyo Revengers', index + 1),
           releaseDate: '2021-04-${(index + 1).toString().padLeft(2, '0')}',
           streamUrl: AnimeStreamResolver.resolveStreamUrl(
             animeId: 'tokyo-revengers',
@@ -578,9 +646,11 @@ class AnimeStreamService {
       rating: 8.0,
       releaseYear: 2023,
       genres: const ['Action', 'Drama', 'Delinquents', 'Supernatural'],
-      synopsis: 'Konflik takdir antara Takemichi, geng Black Dragon, dan Shiba bersaudara di malam Natal.',
+      synopsis:
+          'Konflik takdir antara Takemichi, geng Black Dragon, dan Shiba bersaudara di malam Natal.',
       posterUrl: 'https://media.kitsu.app/anime/poster_images/45697/large.jpg',
-      backdropUrl: 'https://media.kitsu.app/anime/poster_images/45697/large.jpg',
+      backdropUrl:
+          'https://media.kitsu.app/anime/poster_images/45697/large.jpg',
       status: 'Tamat',
       studio: 'LIDENFILMS',
       totalEpisodes: 13,
@@ -607,7 +677,8 @@ class AnimeStreamService {
         (index) => EpisodeItem(
           id: 'tokyo-revengers-s2-eps-${index + 1}',
           episodeNumber: index + 1,
-          title: AnimeStreamResolver.getEpisodeTitle('tokyo-revengers-s2', 'Tokyo Revengers Season 2', index + 1),
+          title: AnimeStreamResolver.getEpisodeTitle(
+              'tokyo-revengers-s2', 'Tokyo Revengers Season 2', index + 1),
           releaseDate: '2023-01-${(index + 1).toString().padLeft(2, '0')}',
           streamUrl: AnimeStreamResolver.resolveStreamUrl(
             animeId: 'tokyo-revengers-s2',
@@ -651,10 +722,14 @@ class AnimeStreamService {
       rating: 7.2,
       releaseYear: 2010,
       genres: ['Romance', 'Drama', 'Ecchi'],
-      synopsis: 'Haruka dan Sora Kasugano pindah ke desa terpencil tempat kenangan masa kecil mereka.',
-      posterUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx8861-DZKseZpdtBwp.jpg',
-      backdropUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx8861-DZKseZpdtBwp.jpg',
-      bannerUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx8861-DZKseZpdtBwp.jpg',
+      synopsis:
+          'Haruka dan Sora Kasugano pindah ke desa terpencil tempat kenangan masa kecil mereka.',
+      posterUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx8861-DZKseZpdtBwp.jpg',
+      backdropUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx8861-DZKseZpdtBwp.jpg',
+      bannerUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx8861-DZKseZpdtBwp.jpg',
       status: 'Tamat',
       studio: 'feel.',
       totalEpisodes: 12,
@@ -686,10 +761,14 @@ class AnimeStreamService {
       rating: 8.7,
       releaseYear: 2015,
       genres: const ['Action', 'Comedy', 'Sci-Fi', 'Supernatural'],
-      synopsis: 'Saitama adalah seorang pahlawan yang bisa mengalahkan musuh apa pun hanya dengan satu pukulan, namun merasa bosan karena tak pernah menemukan lawan yang seimbang.',
-      posterUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21087-sZwHsannLyql.png',
-      backdropUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21087-sX47UotflVms.jpg',
-      bannerUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21087-sX47UotflVms.jpg',
+      synopsis:
+          'Saitama adalah seorang pahlawan yang bisa mengalahkan musuh apa pun hanya dengan satu pukulan, namun merasa bosan karena tak pernah menemukan lawan yang seimbang.',
+      posterUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21087-sZwHsannLyql.png',
+      backdropUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21087-sX47UotflVms.jpg',
+      bannerUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/banner/21087-sX47UotflVms.jpg',
       status: 'Tamat',
       studio: 'Madhouse',
       totalEpisodes: 12,
@@ -740,10 +819,14 @@ class AnimeStreamService {
       rating: 7.5,
       releaseYear: 2019,
       genres: const ['Action', 'Comedy', 'Sci-Fi', 'Supernatural'],
-      synopsis: 'Asosiasi Monster mulai bergerak sementara Garou melancarkan perburuan terhadap para pahlawan.',
-      posterUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx102194-NlPmtwZ7lGbe.jpg',
-      backdropUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/102194-e0k1NfJ5Q1K7.jpg',
-      bannerUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/102194-e0k1NfJ5Q1K7.jpg',
+      synopsis:
+          'Asosiasi Monster mulai bergerak sementara Garou melancarkan perburuan terhadap para pahlawan.',
+      posterUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx102194-NlPmtwZ7lGbe.jpg',
+      backdropUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/banner/102194-e0k1NfJ5Q1K7.jpg',
+      bannerUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/banner/102194-e0k1NfJ5Q1K7.jpg',
       status: 'Tamat',
       studio: 'J.C.Staff',
       totalEpisodes: 12,
@@ -794,9 +877,12 @@ class AnimeStreamService {
       rating: 7.1,
       releaseYear: 2007,
       genres: const ['Drama', 'Movie', 'Romance', 'Slice of Life'],
-      synopsis: 'Kisah jarak, waktu, dan kenangan antara Takaki Tono dan Akari Shinohara yang perlahan menjauh seiring dewasa.',
-      posterUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1689-rJKhjLEjQHSy.jpg',
-      backdropUrl: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/1689.jpg',
+      synopsis:
+          'Kisah jarak, waktu, dan kenangan antara Takaki Tono dan Akari Shinohara yang perlahan menjauh seiring dewasa.',
+      posterUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx1689-rJKhjLEjQHSy.jpg',
+      backdropUrl:
+          'https://s4.anilist.co/file/anilistcdn/media/anime/banner/1689.jpg',
       status: 'Tamat',
       studio: 'CoMix Wave Films',
       totalEpisodes: 1,
@@ -806,7 +892,9 @@ class AnimeStreamService {
         EpisodeItem(
           id: '1689-eps-1',
           episodeNumber: 1,
-          title: AnimeStreamResolver.getEpisodeTitle('1689', '5 Centimeters per Second', 1, isMovie: true),
+          title: AnimeStreamResolver.getEpisodeTitle(
+              '1689', '5 Centimeters per Second', 1,
+              isMovie: true),
           releaseDate: '2007-03-03',
           streamUrl: AnimeStreamResolver.resolveStreamUrl(
             animeId: '1689',

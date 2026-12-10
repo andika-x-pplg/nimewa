@@ -4,6 +4,7 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 
 class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   final Map<int, StreamController<VideoEvent>> _controllers = {};
+  final List<double> playbackSpeeds = [];
   Duration _position = Duration.zero;
 
   @override
@@ -36,19 +37,23 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
 
   @override
   Future<void> play(int textureId) async {
-    _controllers[textureId]?.add(VideoEvent(eventType: VideoEventType.isPlayingStateUpdate, isPlaying: true));
+    _controllers[textureId]?.add(VideoEvent(
+        eventType: VideoEventType.isPlayingStateUpdate, isPlaying: true));
   }
 
   @override
   Future<void> pause(int textureId) async {
-    _controllers[textureId]?.add(VideoEvent(eventType: VideoEventType.isPlayingStateUpdate, isPlaying: false));
+    _controllers[textureId]?.add(VideoEvent(
+        eventType: VideoEventType.isPlayingStateUpdate, isPlaying: false));
   }
 
   @override
   Future<void> setVolume(int textureId, double volume) async {}
 
   @override
-  Future<void> setPlaybackSpeed(int textureId, double speed) async {}
+  Future<void> setPlaybackSpeed(int textureId, double speed) async {
+    playbackSpeeds.add(speed);
+  }
 
   @override
   Future<void> seekTo(int textureId, Duration position) async {

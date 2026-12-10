@@ -18,17 +18,21 @@ void main() {
           'native': '東京リベンジャーズ',
         },
         'coverImage': {
-          'extraLarge': 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx120120-wZcR6mHh4Xl6.png',
-          'large': 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx120120-wZcR6mHh4Xl6.png',
+          'extraLarge':
+              'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx120120-wZcR6mHh4Xl6.png',
+          'large':
+              'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx120120-wZcR6mHh4Xl6.png',
           'color': '#e45c43',
         },
-        'bannerImage': 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/120120-5m1LpL93W1Fk.jpg',
+        'bannerImage':
+            'https://s4.anilist.co/file/anilistcdn/media/anime/banner/120120-5m1LpL93W1Fk.jpg',
         'episodes': 24,
         'season': 'SPRING',
         'seasonYear': 2021,
         'status': 'FINISHED',
         'averageScore': 78,
-        'description': 'Takemichi Hanagaki returns 12 years to his middle school days.',
+        'description':
+            'Takemichi Hanagaki returns 12 years to his middle school days.',
         'genres': ['Action', 'Drama', 'Supernatural'],
       };
 
@@ -56,9 +60,11 @@ void main() {
           'native': '東京リベンジャーズ 聖夜決戦編',
         },
         'coverImage': {
-          'large': 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx142853.png',
+          'large':
+              'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx142853.png',
         },
-        'bannerImage': 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/142853.jpg',
+        'bannerImage':
+            'https://s4.anilist.co/file/anilistcdn/media/anime/banner/142853.jpg',
         'episodes': 13,
         'status': 'FINISHED',
         'averageScore': 76,
@@ -76,7 +82,8 @@ void main() {
                 },
                 'format': 'TV',
                 'coverImage': {
-                  'large': 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx120120.png',
+                  'large':
+                      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx120120.png',
                 },
               },
             },
@@ -90,7 +97,8 @@ void main() {
                 },
                 'format': 'TV',
                 'coverImage': {
-                  'large': 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx163539.png',
+                  'large':
+                      'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx163539.png',
                 },
               },
             },
@@ -109,7 +117,77 @@ void main() {
       expect(detail.relations[1].id, equals(163539));
     });
 
-    test('marks hasVideoAvailable correctly without hiding anime with 0 or missing videos', () {
+    test('parses AniList media detail characters with role and voice actor',
+        () {
+      final sampleDetailJson = {
+        'id': 142853,
+        'title': {
+          'romaji': 'Tokyo Revengers: Seiya Kessen-hen',
+          'english': 'Tokyo Revengers: Christmas Showdown',
+        },
+        'coverImage': {
+          'large':
+              'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx142853.png',
+        },
+        'episodes': 13,
+        'status': 'FINISHED',
+        'averageScore': 76,
+        'description': 'Takemichi fights the Black Dragon.',
+        'genres': ['Action', 'Drama'],
+        'characters': {
+          'edges': [
+            {
+              'role': 'MAIN',
+              'node': {
+                'id': 183215,
+                'name': {'full': 'Takemichi Hanagaki', 'native': '花垣 武道'},
+                'image': {
+                  'large':
+                      'https://s4.anilist.co/file/anilistcdn/character/large/b183215.png',
+                  'medium':
+                      'https://s4.anilist.co/file/anilistcdn/character/medium/b183215.png',
+                },
+              },
+              'voiceActors': [
+                {
+                  'name': {'full': 'Yuki Shin'},
+                  'image': {
+                    'large':
+                        'https://s4.anilist.co/file/anilistcdn/staff/large/1.png'
+                  },
+                },
+              ],
+            },
+            {
+              'role': 'SUPPORTING',
+              'node': {
+                'id': 120120,
+                'name': {'full': 'Manjirou "Mikey" Sano', 'native': '佐野 万次郎'},
+                'image': {'large': ''},
+              },
+              'voiceActors': [],
+            },
+          ],
+        },
+      };
+
+      final detail = client.parseMediaDetail(sampleDetailJson);
+
+      expect(detail.characters.length, equals(2));
+      expect(detail.characters[0].id, equals(183215));
+      expect(detail.characters[0].name, equals('Takemichi Hanagaki'));
+      expect(
+          detail.characters[0].imageUrl, contains('character/large/b183215'));
+      expect(detail.characters[0].role, equals('MAIN'));
+      expect(detail.characters[0].roleLabel, equals('Utama'));
+      expect(detail.characters[0].voiceActorName, equals('Yuki Shin'));
+      expect(detail.characters[1].roleLabel, equals('Pendukung'));
+      expect(detail.characters[1].voiceActorName, isEmpty);
+    });
+
+    test(
+        'marks hasVideoAvailable correctly without hiding anime with 0 or missing videos',
+        () {
       final incompleteAnimeJson = {
         'id': 999998, // Unreleased anime / no video uploaded
         'title': {
@@ -117,7 +195,8 @@ void main() {
           'english': 'Unreleased Anime Project',
         },
         'coverImage': {
-          'large': 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx999998.png',
+          'large':
+              'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx999998.png',
         },
         'episodes': 0,
         'status': 'NOT_YET_RELEASED',
@@ -131,7 +210,9 @@ void main() {
       expect(item.hasVideoAvailable, isFalse);
     });
 
-    test('offline fallback cachedTrendingAnime provides authentic AniList-structured data', () {
+    test(
+        'offline fallback cachedTrendingAnime provides authentic AniList-structured data',
+        () {
       final trending = AniListApiClient.cachedTrendingAnime;
       expect(trending, isNotEmpty);
       expect(trending.length, greaterThanOrEqualTo(5));
@@ -140,4 +221,3 @@ void main() {
     });
   });
 }
-

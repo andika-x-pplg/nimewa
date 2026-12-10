@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 import 'package:nimeva/core/theme/app_theme.dart';
+import 'package:nimeva/data/models/anime_character_item.dart';
 import 'package:nimeva/data/models/anime_detail.dart';
 import 'package:nimeva/data/models/episode_item.dart';
 import 'package:nimeva/presentation/screens/anime_watch_screen.dart';
@@ -64,7 +65,9 @@ void main() {
   }
 
   group('AnimeWatchScreen Tests', () {
-    testWidgets('renders video player container, top bar, controls, and episode list', (tester) async {
+    testWidgets(
+        'renders video player container, top bar, controls, and episode list',
+        (tester) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -133,7 +136,8 @@ void main() {
       expect(find.text('Dijeda'), findsNothing);
     });
 
-    testWidgets('forward and replay 10s adjusts current video position', (tester) async {
+    testWidgets('forward and replay 10s adjusts current video position',
+        (tester) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -157,7 +161,8 @@ void main() {
       expect(find.textContaining('00:00 / 24:00'), findsOneWidget);
     });
 
-    testWidgets('switching episode from episode list changes active episode', (tester) async {
+    testWidgets('switching episode from episode list changes active episode',
+        (tester) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -176,10 +181,13 @@ void main() {
 
       // Top bar & episode title should now indicate Episode 2
       expect(find.textContaining('Solo Leveling · Ep 2'), findsOneWidget);
-      expect(find.text('Episode 2: Episode 2 - Jika Punya Kesempatan Lain'), findsOneWidget);
+      expect(find.text('Episode 2: Episode 2 - Jika Punya Kesempatan Lain'),
+          findsOneWidget);
     });
 
-    testWidgets('navigating via next and previous buttons updates episode correctly', (tester) async {
+    testWidgets(
+        'navigating via next and previous buttons updates episode correctly',
+        (tester) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -207,7 +215,9 @@ void main() {
       expect(find.textContaining('Solo Leveling · Ep 1'), findsOneWidget);
     });
 
-    testWidgets('switching server changes selected server and alerts if server is in maintenance', (tester) async {
+    testWidgets(
+        'switching server changes selected server and alerts if server is in maintenance',
+        (tester) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -223,25 +233,30 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify in-player warning banner is visible
-      expect(find.byKey(const Key('in_player_server_error_banner')), findsOneWidget);
-      expect(find.textContaining('Server 2 sedang gangguan / maintenance'), findsOneWidget);
+      expect(find.byKey(const Key('in_player_server_error_banner')),
+          findsOneWidget);
+      expect(find.textContaining('Server 2 sedang gangguan / maintenance'),
+          findsOneWidget);
 
       // Tap "Ganti ke Server 1" from inside the player banner
       await tester.tap(find.byKey(const Key('btn_switch_to_active_server')));
       await tester.pumpAndSettle();
 
       // Warning banner is now dismissed
-      expect(find.byKey(const Key('in_player_server_error_banner')), findsNothing);
+      expect(
+          find.byKey(const Key('in_player_server_error_banner')), findsNothing);
 
       // Tap Server 3 (Otaku)
       final server3 = find.text('Server 3 (Otaku)');
       await tester.ensureVisible(server3);
       await tester.tap(server3);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('in_player_server_error_banner')), findsNothing);
+      expect(
+          find.byKey(const Key('in_player_server_error_banner')), findsNothing);
     });
 
-    testWidgets('tapping video surface toggles controls overlay visibility', (tester) async {
+    testWidgets('tapping video surface toggles controls overlay visibility',
+        (tester) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -261,7 +276,8 @@ void main() {
       expect(find.byKey(const Key('video_play_pause_button')), findsOneWidget);
     });
 
-    testWidgets('fullscreen toggle button switches full screen mode', (tester) async {
+    testWidgets('fullscreen toggle button switches full screen mode',
+        (tester) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -316,7 +332,8 @@ void main() {
       await tester.tap(rateBtn);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.textContaining('Terima kasih atas penilaian Anda!'), findsOneWidget);
+      expect(find.textContaining('Terima kasih atas penilaian Anda!'),
+          findsOneWidget);
     });
 
     testWidgets('back button triggers navigator pop', (tester) async {
@@ -358,7 +375,9 @@ void main() {
       expect(find.byType(AnimeWatchScreen), findsNothing);
     });
 
-    testWidgets('video player relies directly on native built-in video subtitles without custom overlay or SUB INDO button', (tester) async {
+    testWidgets(
+        'video player relies directly on native built-in video subtitles without custom overlay or SUB INDO button',
+        (tester) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -372,10 +391,13 @@ void main() {
       expect(find.byKey(const Key('btn_toggle_subtitles')), findsNothing);
       expect(find.text('SUB INDO'), findsNothing);
       expect(find.byKey(const Key('subtitle_sync_bar')), findsNothing);
-      expect(find.byKey(const Key('in_player_live_translator_box')), findsNothing);
+      expect(
+          find.byKey(const Key('in_player_live_translator_box')), findsNothing);
     });
 
-    testWidgets('shows synopsis with Lihat banyak/sedikit toggle and Platform Resmi button next to Server 4', (tester) async {
+    testWidgets(
+        'shows synopsis with Lihat banyak/sedikit toggle and Platform Resmi button next to Server 4',
+        (tester) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -419,7 +441,9 @@ void main() {
       expect(find.text('Lihat sedikit'), findsOneWidget);
     });
 
-    testWidgets('fullscreen landscape mode exposes lock, brightness, volume, full layar, and episode nav controls', (tester) async {
+    testWidgets(
+        'fullscreen landscape mode exposes lock, brightness, volume, full layar, and episode nav controls',
+        (tester) async {
       tester.view.physicalSize = const Size(500, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -436,7 +460,8 @@ void main() {
       expect(find.byKey(const Key('video_lock_button')), findsOneWidget);
       expect(find.byKey(const Key('video_brightness_slider')), findsOneWidget);
       expect(find.byKey(const Key('video_volume_slider')), findsOneWidget);
-      expect(find.byKey(const Key('video_full_screen_fill_button')), findsOneWidget);
+      expect(find.byKey(const Key('video_full_screen_fill_button')),
+          findsOneWidget);
       expect(find.byKey(const Key('video_fullscreen_prev_ep')), findsOneWidget);
       expect(find.byKey(const Key('video_fullscreen_next_ep')), findsOneWidget);
       expect(find.text('Ep 2'), findsOneWidget);
@@ -452,6 +477,143 @@ void main() {
       await tester.tap(find.byKey(const Key('video_lock_button')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('video_forward_10')), findsOneWidget);
+    });
+
+    testWidgets(
+        'holding screen in fullscreen landscape boosts to 2.0x and restores on release',
+        (tester) async {
+      tester.view.physicalSize = const Size(500, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(createWatchScreen());
+      await tester.pumpAndSettle();
+
+      // Enter fullscreen landscape
+      await tester.tap(find.byKey(const Key('video_fullscreen_button')));
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1600, 900);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('landscape_hold_speed_indicator')),
+          findsNothing);
+
+      // Hold anywhere on the player surface — intentionally not on a
+      // dedicated button, at a corner of the video area.
+      final gesture = await tester.startGesture(const Offset(200, 700));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // While held: 2.0x hold-speed indicator is shown.
+      expect(find.byKey(const Key('landscape_hold_speed_indicator')),
+          findsOneWidget);
+      expect(find.text('2.0x'), findsOneWidget);
+
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // On release the boost ends and the indicator disappears.
+      expect(find.byKey(const Key('landscape_hold_speed_indicator')),
+          findsNothing);
+    });
+
+    testWidgets('holding screen in portrait does not trigger hold speedup',
+        (tester) async {
+      tester.view.physicalSize = const Size(500, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(createWatchScreen());
+      await tester.pumpAndSettle();
+
+      final gesture = await tester.startGesture(const Offset(120, 120));
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(find.byKey(const Key('landscape_hold_speed_indicator')),
+          findsNothing);
+
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 100));
+    });
+
+    testWidgets(
+        'hold speedup is cancelled when stream reloads while still held',
+        (tester) async {
+      tester.view.physicalSize = const Size(500, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(createWatchScreen());
+      await tester.pumpAndSettle();
+
+      // Enter fullscreen landscape
+      await tester.tap(find.byKey(const Key('video_fullscreen_button')));
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1600, 900);
+      await tester.pumpAndSettle();
+
+      // Hold to activate the 2.0x boost
+      final holdGesture = await tester.startGesture(const Offset(200, 700));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const Key('landscape_hold_speed_indicator')),
+          findsOneWidget);
+
+      // While still held, trigger next-episode, forcing the player to reload
+      // its stream (buffering/loading state). The button callback is invoked
+      // directly because a second simultaneous tap gesture does not resolve
+      // reliably in the test gesture arena.
+      final nextEpButton = tester.widget<IconButton>(
+        find.byKey(const Key('video_fullscreen_next_ep')),
+      );
+      nextEpButton.onPressed!.call();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Boost must be cancelled by the reload even though the first finger
+      // has not been lifted yet.
+      expect(find.byKey(const Key('landscape_hold_speed_indicator')),
+          findsNothing);
+
+      await holdGesture.up();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('landscape_hold_speed_indicator')),
+          findsNothing);
+    });
+
+    testWidgets('shows anime characters section while playing an episode',
+        (tester) async {
+      tester.view.physicalSize = const Size(500, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final animeWithCharacters = testAnime.copyWith(
+        characters: const [
+          AnimeCharacterItem(
+            id: 1,
+            name: 'Sung Jinwoo',
+            imageUrl: '',
+            role: 'MAIN',
+            voiceActorName: 'Taito Ban',
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: AnimeWatchScreen(
+            anime: animeWithCharacters,
+            initialEpisode: testEpisodes.first,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('anime_characters_section')), findsOneWidget);
+      expect(find.text('Sung Jinwoo'), findsOneWidget);
+      expect(find.text('Taito Ban'), findsOneWidget);
     });
   });
 }
