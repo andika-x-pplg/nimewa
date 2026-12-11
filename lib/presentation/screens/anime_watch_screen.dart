@@ -75,7 +75,9 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
   Timer? _seekGestureTimer;
   int _tapCount = 0;
   Offset? _firstTapPosition;
-  int _lastExpPositionSeconds = 0;
+  int _lastExpPositionMs = 0;
+  double _pendingExpPoints = 0;
+  double _expBonusCooldownRealSeconds = 0;
 
   MyListRepository get _myListRepo =>
       widget.myListRepository ?? MyListRepository.instance;
@@ -87,7 +89,7 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
     super.initState();
     _currentEpisode = widget.initialEpisode;
     _currentPosition = widget.initialPosition ?? Duration.zero;
-    _lastExpPositionSeconds = _currentPosition.inSeconds;
+    _lastExpPositionMs = _currentPosition.inMilliseconds;
     _selectedServer = availableServers.first;
     _initializePlayer();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -287,20 +289,70 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
     }
   }
 
+  /// Awards EXP for [deltaMs] of naturally advanced playback at
+  /// [playbackSpeed].
+  ///
+  /// Points are earned per *real* second watched, so speed never
+  /// accelerates EXP: 1x smooth playback earns 1 pt/s plus a +10% bonus
+  /// (only while no seek recently happened), slow-mo earns 1 pt/s,
+  /// 1.5x earns 0.75 pt/s, and 2x+ earns 0.5 pt/s. Whole points are
+  /// persisted immediately via the repository, so EXP already earned
+  /// survives buffering stalls, errors, and controller recreation.
+  void _accumulateWatchExp(int deltaMs, double playbackSpeed) {
+    final speed = playbackSpeed.clamp(0.25, 4.0);
+    final realSeconds = (deltaMs / 1000) / speed;
+
+    final double rate;
+    if (speed >= 1.99) {
+      rate = 0.5;
+    } else if (speed > 1.01) {
+      rate = 0.75;
+    } else if (speed >= 0.99) {
+      rate = _expBonusCooldownRealSeconds > 0 ? 1.0 : 1.1;
+    } else {
+      rate = 1.0;
+    }
+
+    if (_expBonusCooldownRealSeconds > 0) {
+      final remaining = _expBonusCooldownRealSeconds - realSeconds;
+      _expBonusCooldownRealSeconds = remaining > 0 ? remaining : 0;
+    }
+
+    _pendingExpPoints += realSeconds * rate;
+    if (_pendingExpPoints >= 1) {
+      final wholePoints = _pendingExpPoints.floor();
+      _pendingExpPoints -= wholePoints;
+      _profileRepo.addWatchExp(watchedSeconds: 0, bonusExp: wholePoints);
+    }
+  }
+
   void _videoListener() {
     if (!mounted || _videoController == null) return;
     final value = _videoController!.value;
-    final posSeconds = value.position.inSeconds;
-    if (value.isPlaying && posSeconds > _lastExpPositionSeconds) {
-      final delta = posSeconds - _lastExpPositionSeconds;
-      _lastExpPositionSeconds = posSeconds;
-      // Anti-skip: only natural continuous playback (1..5s) awards EXP.
-      if (delta >= 1 && delta <= 5 && widget.anime.hasVideoAvailable) {
-        _profileRepo.addWatchExp(watchedSeconds: delta);
+    final posMs = value.position.inMilliseconds;
+    if (value.isBuffering) {
+      // Stall: earn nothing during the gap, but keep everything already
+      // awarded. Resync the baseline so the resume jump earns no points.
+      _lastExpPositionMs = posMs;
+    } else if (value.isPlaying && posMs > _lastExpPositionMs) {
+      final deltaMs = posMs - _lastExpPositionMs;
+      _lastExpPositionMs = posMs;
+      if (widget.anime.hasVideoAvailable) {
+        if (deltaMs <= 5000) {
+          // Natural continuous playback (anti-skip window).
+          _accumulateWatchExp(deltaMs, value.playbackSpeed);
+        } else {
+          // Seek or post-stall jump: no points for the skipped span, and
+          // the smooth-playback bonus pauses for 30 real seconds.
+          _expBonusCooldownRealSeconds = 30;
+        }
       }
       _saveWatchHistory();
-    } else if (posSeconds < _lastExpPositionSeconds) {
-      _lastExpPositionSeconds = posSeconds;
+    } else if (posMs < _lastExpPositionMs) {
+      // Backward seek: resume EXP tracking from the new position without
+      // bonus for a while.
+      _lastExpPositionMs = posMs;
+      _expBonusCooldownRealSeconds = 30;
     }
     // When buffering starts, cancel the hold-to-speed boost so playback
     // resumes at normal speed. When buffering ends and playback resumes on
@@ -372,7 +424,9 @@ class _AnimeWatchScreenState extends State<AnimeWatchScreen> {
     setState(() {
       _currentEpisode = episode;
       _currentPosition = savedPos;
-      _lastExpPositionSeconds = savedPos.inSeconds;
+      _lastExpPositionMs = savedPos.inMilliseconds;
+      _pendingExpPoints = 0;
+      _expBonusCooldownRealSeconds = 0;
       _isPlaying = true;
     });
     _initializePlayer();

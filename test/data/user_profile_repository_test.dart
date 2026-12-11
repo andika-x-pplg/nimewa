@@ -114,6 +114,50 @@ void main() {
       expectMembership(2, 'Tahun');
     });
 
+    test(
+        'old economy save (exp 2500, no version) resets EXP to level 1 on load',
+        () async {
+      final tempDir =
+          await Directory.systemTemp.createTemp('nimeva_exp_reset_');
+      addTearDown(() {
+        try {
+          if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
+        } catch (_) {}
+      });
+      final file = File('${tempDir.path}/profile.json');
+      await file.writeAsString(
+        '{"username":"dikzzz","joinedAt":"2026-01-01T00:00:00.000",'
+        '"exp":2500,"history":[],"episodePositions":{}}',
+      );
+
+      final repo = UserProfileRepository(storageFile: file);
+      await repo.init();
+
+      expect(repo.exp, equals(0));
+      expect(repo.level, equals(1));
+      expect(repo.currentLevelExp, equals(0));
+      expect(repo.expWasResetByMigration, isTrue);
+
+      // The reset is persisted as v2, so new EXP survives the next reload
+      // and is not reset again.
+      await repo.addWatchExp(watchedSeconds: 0, bonusExp: 25);
+      final reloaded = UserProfileRepository(storageFile: file);
+      await reloaded.init();
+      expect(reloaded.exp, equals(25));
+      expect(reloaded.expWasResetByMigration, isFalse);
+    });
+
+    test('addWatchExp awards 1 point per watched second at tier 1', () async {
+      final repo = UserProfileRepository(disablePersistence: true);
+      await repo.init();
+
+      final earned = await repo.addWatchExp(watchedSeconds: 10);
+
+      expect(earned, equals(10));
+      expect(repo.exp, equals(10));
+      expect(repo.level, equals(1));
+    });
+
     test('persists profile and watch history to JSON and reloads', () async {
       final tempDir =
           await Directory.systemTemp.createTemp('nimeva_profile_test_');

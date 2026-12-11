@@ -191,6 +191,7 @@ class _PlayableAnimeSectionState extends State<PlayableAnimeSection> {
                   return CompletedAnimeCard(
                     anime: anime,
                     onTap: () => widget.onAnimeTap(anime),
+                    showSubtitleBadge: true,
                   );
                 },
               ),

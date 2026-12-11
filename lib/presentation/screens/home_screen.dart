@@ -409,6 +409,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       searchHint: 'Cari anime yang tersedia...',
                       items: allPlayable,
                       onAnimeTap: _openAnimeDetail,
+                      showSubtitleBadge: true,
                     ),
                   ),
                 );

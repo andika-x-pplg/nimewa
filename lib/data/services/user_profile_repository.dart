@@ -31,9 +31,14 @@ class UserProfileRepository extends ChangeNotifier {
   final bool _disablePersistence;
   final DateTime Function() _clock;
 
+  /// Current EXP economy version. Saves below this version have their EXP
+  /// reset to 0 (Level 1) on load.
+  static const int currentExpEconomyVersion = 2;
+
   String _username = 'dikzzz';
   DateTime? _joinedAt;
   int _exp = 0;
+  bool _expWasResetByMigration = false;
   final Map<String, WatchHistoryEntry> _history = {};
   final Map<String, Map<int, WatchHistoryEntry>> _episodePositions = {};
   bool _initialized = false;
@@ -45,6 +50,9 @@ class UserProfileRepository extends ChangeNotifier {
       _username.trim().isNotEmpty ? _username.trim()[0].toUpperCase() : 'N';
   DateTime get joinedAt => _joinedAt ?? _clock();
   int get exp => _exp;
+
+  /// Whether loading reset EXP because the save used the old economy.
+  bool get expWasResetByMigration => _expWasResetByMigration;
   int get level => RankCatalog.levelForTotalExp(_exp);
   int get currentLevelExp => RankCatalog.currentLevelExp(_exp);
   int get expPerLevel => RankCatalog.expPerLevel;
@@ -137,9 +145,19 @@ class UserProfileRepository extends ChangeNotifier {
             if (parsedJoin != null) {
               _joinedAt = parsedJoin;
             }
-            final savedExp = (decoded['exp'] as num?)?.toInt();
-            if (savedExp != null && savedExp >= 0) {
-              _exp = savedExp;
+            // EXP economy v2 (1000 EXP/level, 1 pt/sec): saves from the old
+            // economy are reset to 0 so everyone restarts at Level 1.
+            // Username, joinedAt, and watch history are kept.
+            final economyVersion =
+                (decoded['expEconomyVersion'] as num?)?.toInt() ?? 1;
+            if (economyVersion < currentExpEconomyVersion) {
+              _exp = 0;
+              _expWasResetByMigration = true;
+            } else {
+              final savedExp = (decoded['exp'] as num?)?.toInt();
+              if (savedExp != null && savedExp >= 0) {
+                _exp = savedExp;
+              }
             }
             final histList = decoded['history'];
             if (histList is List) {
@@ -184,6 +202,10 @@ class UserProfileRepository extends ChangeNotifier {
       _initialized = true;
       notifyListeners();
     }
+    if (_expWasResetByMigration) {
+      // Persist the reset immediately so the old EXP cannot resurface.
+      await _persist();
+    }
   }
 
   Future<void> _persist() {
@@ -198,6 +220,7 @@ class UserProfileRepository extends ChangeNotifier {
           'username': _username,
           'joinedAt': joinedAt.toIso8601String(),
           'exp': _exp,
+          'expEconomyVersion': currentExpEconomyVersion,
           'history': watchHistory.map((e) => e.toJson()).toList(),
           'episodePositions': _episodePositions.map(
             (k, v) => MapEntry(
@@ -218,6 +241,13 @@ class UserProfileRepository extends ChangeNotifier {
     final trimmed = newName.trim();
     if (trimmed.isEmpty) return;
     _username = trimmed;
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Resets EXP (and therefore level) to the starting state.
+  Future<void> resetExp() async {
+    _exp = 0;
     notifyListeners();
     await _persist();
   }

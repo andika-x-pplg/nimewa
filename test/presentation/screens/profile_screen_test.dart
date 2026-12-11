@@ -182,7 +182,8 @@ void main() {
       await myListRepo.init();
 
       final detail = makeDetail();
-      await profileRepo.addWatchExp(watchedSeconds: 15); // 150 EXP -> Lv. 2
+      // 4500 EXP -> Lv. 5 (Genin); Ayam tier below is already passed.
+      await profileRepo.addWatchExp(watchedSeconds: 0, bonusExp: 4500);
       await profileRepo.recordWatchHistory(
         detail: detail,
         episodeNumber: 1,
@@ -207,7 +208,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(RankListScreen), findsOneWidget);
       expect(find.text('Daftar 16 Rank Nimeva'), findsOneWidget);
-      expect(find.text('50 / 100 EXP'), findsOneWidget);
+      expect(find.text('500 / 1000 EXP'), findsOneWidget);
+      // Tier below the current one (Ayam) shows as passed/disabled.
+      expect(find.text('Terlewati'), findsOneWidget);
       await tester.dragUntilVisible(
         find.text('Wibu'),
         find.byType(ListView),

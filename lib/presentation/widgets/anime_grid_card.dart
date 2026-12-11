@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../data/models/anime_item.dart';
+import '../../data/services/anime_stream_resolver.dart';
 import 'anime_image_placeholder.dart';
 
 /// Card component for 2-column anime grid display on the Explore screen.
@@ -17,9 +18,14 @@ class AnimeGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final subtitleLanguage = item.hasVideoAvailable
+        ? AnimeStreamResolver.defaultSubtitleLanguageFor(item.id, item.title)
+        : null;
     return Semantics(
       button: true,
-      label: '${item.title}, ${item.episodeInfo}',
+      label: subtitleLanguage == null
+          ? '${item.title}, ${item.episodeInfo}'
+          : '${item.title}, ${item.episodeInfo}, ${subtitleLanguage.label}',
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
@@ -158,6 +164,47 @@ class AnimeGridCard extends StatelessWidget {
                       ),
                     ),
                   ),
+
+                  // Default subtitle badge on bottom-left, only for posters
+                  // with an available video.
+                  if (subtitleLanguage != null)
+                    Positioned(
+                      left: 8,
+                      bottom: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.75),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: AppColors.borderSubtle,
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.subtitles_rounded,
+                              size: 12,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              subtitleLanguage.label,
+                              style: AppTypography.labelSmall.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -192,4 +239,3 @@ class AnimeGridCard extends StatelessWidget {
     );
   }
 }
-

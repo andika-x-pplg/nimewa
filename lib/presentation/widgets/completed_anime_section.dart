@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/anime_item.dart';
+import '../../data/services/anime_stream_resolver.dart';
 
 class CompletedAnimeSection extends StatelessWidget {
   const CompletedAnimeSection({
@@ -148,18 +149,63 @@ class CompletedAnimeCard extends StatelessWidget {
     super.key,
     required this.anime,
     required this.onTap,
+    this.showSubtitleBadge = false,
   });
 
   final AnimeItem anime;
   final VoidCallback onTap;
+
+  /// Tampilkan keterangan subtitle bawaan pada poster. Hanya diaktifkan
+  /// untuk konteks Video Tersedia, bukan untuk seksi Anime Tamat atau Movie.
+  final bool showSubtitleBadge;
 
   String _formatEpisodeBadge(String episodeInfo) {
     final cleaned = episodeInfo.replaceFirst('SUB · ', '').trim();
     return cleaned.isEmpty ? 'TAMAT' : cleaned;
   }
 
+  Widget _buildSubtitlePill(DefaultSubtitleLanguage language) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xB8000000),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.subtitles_rounded,
+              size: 11,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 3),
+            Text(
+              language.label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+                height: 1.1,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final subtitleLanguage = showSubtitleBadge && anime.hasVideoAvailable
+        ? AnimeStreamResolver.defaultSubtitleLanguageFor(
+            anime.id,
+            anime.title,
+          )
+        : null;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -239,21 +285,31 @@ class CompletedAnimeCard extends StatelessWidget {
                       left: 7,
                       right: 7,
                       bottom: 6,
-                      child: Text(
-                        _formatEpisodeBadge(anime.episodeInfo),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          shadows: [
-                            Shadow(
-                              color: Colors.black,
-                              blurRadius: 4,
-                            ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (subtitleLanguage != null) ...[
+                            _buildSubtitlePill(subtitleLanguage),
+                            const SizedBox(height: 4),
                           ],
-                        ),
+                          Text(
+                            _formatEpisodeBadge(anime.episodeInfo),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              shadows: [
+                                Shadow(
+                                  color: Colors.black,
+                                  blurRadius: 4,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

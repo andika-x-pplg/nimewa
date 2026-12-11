@@ -3,6 +3,19 @@ import 'owner_video_repository.dart';
 import 'stream_audit_logger.dart';
 import 'stream_filter_validator.dart';
 
+/// Bahasa subtitle bawaan (hardsub atau track default) pada video yang
+/// tersedia untuk satu judul anime.
+enum DefaultSubtitleLanguage {
+  indonesian,
+  english;
+
+  /// Label lengkap yang ditampilkan pada poster video tersedia.
+  String get label =>
+      this == DefaultSubtitleLanguage.indonesian
+          ? 'Subtitle Indonesia'
+          : 'Subtitle Inggris';
+}
+
 /// Resolver that maps anime IDs, titles, and episode numbers to real, authentic
 /// anime video streams across available servers, strictly adhering to canonical
 /// anime seasons and sequential episode progression.
@@ -594,6 +607,80 @@ class AnimeStreamResolver {
     if (episodes != null && episodes.isNotEmpty) return true;
 
     return false;
+  }
+
+  /// Kunci kanonis yang subtitle bawaannya Bahasa Indonesia.
+  ///
+  /// Kelompok pertama adalah judul yang komentar buildernya secara eksplisit
+  /// menyebut Sub Indo / Indonesian Sub. Kelompok kedua adalah judul
+  /// multi-sub (Sub Indo dan Eng Sub tersedia); untuk judul multi-sub,
+  /// subtitle bawaan mengikuti prioritas Sub Indo (Tier 1) pada spesifikasi
+  /// builtin subtitles.
+  static const Set<String> _indonesianSubtitleKeys = {
+    'demon-slayer-s2',
+    'demon-slayer-mugen-tv',
+    'dungeon-meshi',
+    'anohana',
+    'white-album-2',
+    'gakkougurashi',
+    'ngnl-zero',
+    'digimon-kizuna',
+    'aura-movie',
+    'healin-precure-movie',
+    'tagatame-alchemist',
+    'demon-slayer',
+    'tokyo-revengers-s3',
+    'one-punch-man',
+    'solo-leveling',
+    'naruto',
+  };
+
+  /// Mengembalikan bahasa subtitle bawaan video tersedia untuk satu judul.
+  ///
+  /// Judul autentik lain memakai subtitle Inggris, sesuai komentar builder,
+  /// spesifikasi builtin subtitles, atau pola sumber yang dipakai repo ini
+  /// (misalnya AnimePahe dan Hi10/GJM). Untuk kunci autentik yang komentar
+  /// buildernya tidak menyebut bahasa secara eksplisit (demon-slayer-s4,
+  /// chainsaw-man-movie, rezero, haikyuu-movie, gintama-movie,
+  /// eat-your-pancreas, kaifuku-jutsushi, high-school-dxd-hero,
+  /// masou-gakuen-hxh), bahasa Inggris dipakai sebagai fallback karena
+  /// sumber berbahasa Indonesia di repo ini selalu dilabeli Sub Indo.
+  /// Judul blacklist tanpa video pemilik menghasilkan null. Bila judul
+  /// terdeteksi sebagai kunci autentik, kunci dari judul dipakai lebih dulu
+  /// karena sebagian ID katalog menuju kunci lain pada peta ID. Judul
+  /// blacklist dengan video pemilik terdaftar memakai bahasa sumber
+  /// pemiliknya (misalnya Jujutsu Kaisen S1: Eng Sub pada sumber KaNNa).
+  static DefaultSubtitleLanguage? defaultSubtitleLanguageFor(
+    String animeId,
+    String animeTitle,
+  ) {
+    var key = detectAnimeKey(animeId, animeTitle);
+    if (animeTitle.trim().isNotEmpty) {
+      final titleKey = detectAnimeKey('', animeTitle);
+      if (_authenticKeys.contains(titleKey) ||
+          _indonesianSubtitleKeys.contains(titleKey)) {
+        key = titleKey;
+      }
+    }
+    if (_indonesianSubtitleKeys.contains(key)) {
+      return DefaultSubtitleLanguage.indonesian;
+    }
+    if (_authenticKeys.contains(key)) {
+      return DefaultSubtitleLanguage.english;
+    }
+    final aniListId = int.tryParse(animeId.trim());
+    if (aniListId != null && aniListId > 0) {
+      final videos =
+          OwnerVideoRepository.instance.getVideosForAnime(aniListId);
+      if (videos.isNotEmpty) {
+        final clue = videos.first.episodeTitle.toLowerCase();
+        if (clue.contains('sub indo') || clue.contains('indonesian')) {
+          return DefaultSubtitleLanguage.indonesian;
+        }
+        return DefaultSubtitleLanguage.english;
+      }
+    }
+    return null;
   }
 
   /// Asynchronously resolves direct stream URL.

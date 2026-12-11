@@ -12,6 +12,7 @@ class CompletedAnimeScreen extends StatefulWidget {
     this.title = 'Anime Tamat',
     this.subtitle,
     this.searchHint = 'Cari anime tamat atau genre...',
+    this.showSubtitleBadge = false,
   });
 
   final List<AnimeItem> items;
@@ -19,6 +20,10 @@ class CompletedAnimeScreen extends StatefulWidget {
   final String title;
   final String? subtitle;
   final String searchHint;
+
+  /// Tampilkan keterangan subtitle bawaan pada poster. Hanya true untuk
+  /// layar Video Tersedia.
+  final bool showSubtitleBadge;
 
   @override
   State<CompletedAnimeScreen> createState() => _CompletedAnimeScreenState();
@@ -140,6 +145,7 @@ class _CompletedAnimeScreenState extends State<CompletedAnimeScreen> {
                       return CompletedAnimeCard(
                         anime: anime,
                         onTap: () => widget.onAnimeTap(anime),
+                        showSubtitleBadge: widget.showSubtitleBadge,
                       );
                     },
                   ),
@@ -149,4 +155,3 @@ class _CompletedAnimeScreenState extends State<CompletedAnimeScreen> {
     );
   }
 }
-

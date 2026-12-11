@@ -83,5 +83,66 @@ void main() {
     expect(find.text('Tokyo Revengers: Santen Sensou'), findsWidgets);
     expect(find.text('Belum tersedia'), findsOneWidget);
     expect(find.byType(AnimeImagePlaceholder), findsOneWidget);
+    expect(find.text('Subtitle Indonesia'), findsNothing);
+    expect(find.text('Subtitle Inggris'), findsNothing);
+  });
+
+  testWidgets(
+      'AnimeGridCard shows default subtitle label only when video is available',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: const Scaffold(
+          body: SizedBox(
+            width: 180,
+            child: AnimeGridCard(
+              item: sampleAnimeWithVideo,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Subtitle Indonesia'), findsOneWidget);
+    expect(find.byIcon(Icons.subtitles_rounded), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AnimeGridCard shows Subtitle Inggris for Attack on Titan',
+      (tester) async {
+    const attackOnTitan = AnimeItem(
+      id: '16498',
+      title: 'Attack on Titan',
+      japaneseTitle: 'Shingeki no Kyojin',
+      rating: 9.0,
+      releaseYear: 2013,
+      genres: ['Action', 'Drama'],
+      description: 'Humanity fights titans.',
+      posterUrl: 'https://example.com/aot.jpg',
+      backdropUrl: 'https://example.com/aot-backdrop.jpg',
+      episodeInfo: 'SUB · 25 EPS',
+      statusLabel: 'Tamat',
+      aniListId: 16498,
+      hasVideoAvailable: true,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: const Scaffold(
+          body: SizedBox(
+            width: 180,
+            child: AnimeGridCard(
+              item: attackOnTitan,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Subtitle Inggris'), findsOneWidget);
+    expect(find.text('Subtitle Indonesia'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }

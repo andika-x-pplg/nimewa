@@ -106,7 +106,7 @@ class _RankListScreenState extends State<RankListScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Total EXP terkumpul: ${RankCatalog.formatNumber(_repo.exp)} EXP · +${RankCatalog.formatNumber(currentRank.expPerSecond)} EXP/detik tonton nyata',
+                      'Total EXP terkumpul: ${RankCatalog.formatNumber(_repo.exp)} EXP · 1 EXP/detik tonton nyata di 1x (+10% bonus mulus, -25% di 1.5x, -50% di 2x)',
                       style: AppTypography.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -129,6 +129,7 @@ class _RankListScreenState extends State<RankListScreen> {
                   child: AnimatedRankBadge(
                     tier: tier,
                     isActive: tier.tier == currentRank.tier,
+                    isPassed: tier.tier < currentRank.tier,
                   ),
                 ),
               ),
@@ -139,4 +140,3 @@ class _RankListScreenState extends State<RankListScreen> {
     );
   }
 }
-
